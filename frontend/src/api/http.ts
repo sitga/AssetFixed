@@ -12,7 +12,7 @@ export interface ApiResponse<T> {
 }
 
 export const http = axios.create({
-  baseURL: "/api",
+  baseURL: "/asset/api",
   timeout: 10000
 });
 
@@ -33,7 +33,8 @@ http.interceptors.response.use(
       auth.clear();
       const orgStore = useOrgStore(pinia);
       orgStore.clear();
-      window.location.href = "/login";
+      const basePath = import.meta.env.BASE_URL || "/";
+      window.location.href = `${basePath}login`;
     }
     return Promise.reject(error);
   }
