@@ -40,7 +40,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CACHE_TYPE: redis
-      JWT_SECRET: "CHANGE_ME_IN_DOCKER"
+      JWT_SECRET: "CHANGE_ME_IN_DOCKER__PLEASE_SET_A_32BYTE_MIN_SECRET_2026"
       STORAGE_ROOT: /data/storage
     volumes:
       - storage_data:/data/storage
