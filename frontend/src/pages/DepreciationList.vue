@@ -183,9 +183,13 @@ const assetLabel = computed(() => {
 });
 
 const loadPolicies = async () => {
-  const resp = await depreciationApi.listPolicies({ page: 0, size: 200 });
-  if (resp.success) {
-    policies.value = resp.data.items;
+  try {
+    const resp = await depreciationApi.listPolicies({ page: 0, size: 200 });
+    if (resp.success) {
+      policies.value = resp.data.items;
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "折旧政策加载失败");
   }
 };
 
@@ -224,21 +228,29 @@ const savePolicy = async () => {
     residualRate: Number(policyForm.residualRate),
     active: policyForm.active
   };
-  if (policyForm.id) {
-    await depreciationApi.updatePolicy(policyForm.id, payload);
-    ElMessage.success("政策已更新");
-  } else {
-    await depreciationApi.createPolicy(payload);
-    ElMessage.success("政策已创建");
+  try {
+    if (policyForm.id) {
+      await depreciationApi.updatePolicy(policyForm.id, payload);
+      ElMessage.success("政策已更新");
+    } else {
+      await depreciationApi.createPolicy(payload);
+      ElMessage.success("政策已创建");
+    }
+    policyFormVisible.value = false;
+    await loadPolicies();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "折旧政策保存失败");
   }
-  policyFormVisible.value = false;
-  await loadPolicies();
 };
 
 const removePolicy = async (policy: DepreciationPolicy) => {
-  await depreciationApi.deletePolicy(policy.id);
-  ElMessage.success("政策已删除");
-  await loadPolicies();
+  try {
+    await depreciationApi.deletePolicy(policy.id);
+    ElMessage.success("政策已删除");
+    await loadPolicies();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "折旧政策删除失败");
+  }
 };
 
 const openAssetSearch = () => {
@@ -247,25 +259,37 @@ const openAssetSearch = () => {
 };
 
 const searchAssets = async () => {
-  const resp = await assetApi.list({ page: 0, size: 200, keyword: assetKeyword.value || undefined });
-  if (resp.success) {
-    assetResults.value = resp.data.items;
+  try {
+    const resp = await assetApi.list({ page: 0, size: 200, keyword: assetKeyword.value || undefined });
+    if (resp.success) {
+      assetResults.value = resp.data.items;
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "资产查询失败");
   }
 };
 
 const selectAsset = async (asset: AssetListItem) => {
-  const resp = await assetApi.get(asset.id);
-  if (resp.success) {
-    selectedAsset.value = resp.data;
-    await loadRecords(asset.id);
-    assetSearchVisible.value = false;
+  try {
+    const resp = await assetApi.get(asset.id);
+    if (resp.success) {
+      selectedAsset.value = resp.data;
+      await loadRecords(asset.id);
+      assetSearchVisible.value = false;
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "资产详情加载失败");
   }
 };
 
 const loadRecords = async (assetId: number) => {
-  const resp = await depreciationApi.listRecords(assetId);
-  if (resp.success) {
-    records.value = resp.data;
+  try {
+    const resp = await depreciationApi.listRecords(assetId);
+    if (resp.success) {
+      records.value = resp.data;
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "折旧记录加载失败");
   }
 };
 
@@ -282,10 +306,14 @@ const calculate = async () => {
     assetId: selectedAsset.value.id,
     asOfDate: calcForm.asOfDate
   };
-  const resp = await depreciationApi.calculate(payload);
-  if (resp.success) {
-    records.value = resp.data;
-    ElMessage.success("折旧记录已生成");
+  try {
+    const resp = await depreciationApi.calculate(payload);
+    if (resp.success) {
+      records.value = resp.data;
+      ElMessage.success("折旧记录已生成");
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "折旧计算失败");
   }
 };
 

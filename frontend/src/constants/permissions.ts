@@ -30,6 +30,7 @@ export const permissionGroups: PermissionGroup[] = [
     label: "审批管理",
     items: [
       { code: "approval:read", label: "审批查看" },
+      { code: "approval:submit", label: "审批提交" },
       { code: "approval:write", label: "审批处理" }
     ]
   },

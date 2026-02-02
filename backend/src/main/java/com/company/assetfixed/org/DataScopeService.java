@@ -22,8 +22,7 @@ public class DataScopeService {
     if (principal == null) {
       return new DataScope(false, Collections.emptyList());
     }
-    if (SecurityUtils.hasPermission(PermissionConstants.ADMIN_ALL)
-      || SecurityUtils.hasPermission(PermissionConstants.ORG_MANAGE)) {
+    if (SecurityUtils.hasPermission(PermissionConstants.ADMIN_ALL)) {
       return new DataScope(true, Collections.emptyList());
     }
     Long departmentId = principal.getDepartmentId();

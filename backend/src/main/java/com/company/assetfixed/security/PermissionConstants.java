@@ -9,6 +9,7 @@ public final class PermissionConstants {
   public static final String ASSET_READ = "asset:read";
   public static final String ASSET_WRITE = "asset:write";
   public static final String APPROVAL_READ = "approval:read";
+  public static final String APPROVAL_SUBMIT = "approval:submit";
   public static final String APPROVAL_WRITE = "approval:write";
   public static final String DEPRECIATION_READ = "depreciation:read";
   public static final String DEPRECIATION_WRITE = "depreciation:write";

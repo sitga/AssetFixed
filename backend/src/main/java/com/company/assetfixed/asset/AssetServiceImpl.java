@@ -609,7 +609,7 @@ public class AssetServiceImpl implements AssetService {
     }
     return switch (type) {
       case COMPUTER -> "电脑";
-      case PHYSICAL -> "实物";
+      case PHYSICAL -> "办公设备";
     };
   }
 
@@ -665,7 +665,7 @@ public class AssetServiceImpl implements AssetService {
     if ("电脑".equals(trimmed)) {
       return AssetType.COMPUTER;
     }
-    if ("实物".equals(trimmed)) {
+    if ("实物".equals(trimmed) || "办公设备".equals(trimmed)) {
       return AssetType.PHYSICAL;
     }
     try {

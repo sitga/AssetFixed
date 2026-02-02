@@ -182,7 +182,13 @@ public class ApprovalServiceImpl implements ApprovalService {
   }
 
   @Override
-  public PageResponse<ApprovalInstance> listApprovals(String businessType, Long businessId, int page, int size) {
+  public PageResponse<ApprovalInstance> listApprovals(
+    String businessType,
+    Long businessId,
+    Long requesterId,
+    int page,
+    int size
+  ) {
     Specification<ApprovalInstance> spec = (root, query, cb) -> {
       List<Predicate> predicates = new java.util.ArrayList<>();
       if (businessType != null && !businessType.isBlank()) {
@@ -190,6 +196,9 @@ public class ApprovalServiceImpl implements ApprovalService {
       }
       if (businessId != null) {
         predicates.add(cb.equal(root.get("businessId"), businessId));
+      }
+      if (requesterId != null) {
+        predicates.add(cb.equal(root.get("requesterId"), requesterId));
       }
       return cb.and(predicates.toArray(new Predicate[0]));
     };

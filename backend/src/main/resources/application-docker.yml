@@ -23,7 +23,17 @@ app:
   security:
     jwt:
       enabled: true
-      secret: ${JWT_SECRET:CHANGE_ME_IN_DOCKER}
+      secret: ${JWT_SECRET:AssetFixed_JWT_Secret_2026_Company_Intranet_Deploy_Key_01}
       expire-minutes: ${JWT_EXPIRE:720}
   storage:
     local-root: ${ASSET_STORAGE_ROOT:/data/storage}
+
+springdoc:
+  api-docs:
+    path: /api/api-docs
+  swagger-ui:
+    path: /api/swagger-ui
+    config-url: ../api-docs/swagger-config
+    url: ../api-docs
+    disable-swagger-default-url: true
+    display-request-duration: true

@@ -86,6 +86,7 @@ public class DataInitializer implements CommandLineRunner {
       PermissionConstants.ASSET_READ,
       PermissionConstants.ASSET_WRITE,
       PermissionConstants.APPROVAL_READ,
+      PermissionConstants.APPROVAL_SUBMIT,
       PermissionConstants.APPROVAL_WRITE,
       PermissionConstants.DEPRECIATION_READ,
       PermissionConstants.DEPRECIATION_WRITE,

@@ -189,7 +189,7 @@
           <el-form-item label="资产类型">
             <el-select v-model="form.type" style="width: 240px">
               <el-option label="电脑" value="COMPUTER" />
-              <el-option label="实物" value="PHYSICAL" />
+              <el-option label="办公设备" value="PHYSICAL" />
             </el-select>
           </el-form-item>
           <el-form-item label="资产编号">
@@ -329,7 +329,7 @@ const formVisible = ref(false);
 const formTitle = computed(() => (form.id ? "编辑资产" : "新增资产"));
 const typeLabelMap: Record<string, string> = {
   COMPUTER: "电脑",
-  PHYSICAL: "实物"
+  PHYSICAL: "办公设备"
 };
 const statusLabelMap: Record<string, string> = {
   IN_STOCK: "在库",
@@ -375,24 +375,54 @@ const form = reactive<any>({
   }
 });
 
+const normalizeOptionalText = (value: unknown) => {
+  if (value === null || value === undefined) return undefined;
+  const text = String(value).trim();
+  return text === "" ? undefined : text;
+};
+
+const normalizeOptionalNumber = (value: unknown) => {
+  if (value === null || value === undefined) return undefined;
+  const text = String(value).trim();
+  if (text === "") return undefined;
+  const parsed = Number(text);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
+
+const toNullableDate = (value: unknown) => {
+  const text = normalizeOptionalText(value);
+  return text ?? null;
+};
+
+const errorMessage = (err: any, fallback: string) =>
+  err?.response?.data?.message || err?.message || fallback;
+
 const load = async () => {
-  const response = await assetApi.list({
-    keyword: filters.keyword || undefined,
-    category: filters.category || undefined,
-    status: filters.status || undefined,
-    page: 0,
-    size: 200
-  });
-  if (response.success) {
-    items.value = response.data.items;
+  try {
+    const response = await assetApi.list({
+      keyword: filters.keyword || undefined,
+      category: filters.category || undefined,
+      status: filters.status || undefined,
+      page: 0,
+      size: 200
+    });
+    if (response.success) {
+      items.value = response.data.items;
+    }
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "资产列表加载失败"));
   }
 };
 
 const openDetail = async (row: AssetListItem) => {
-  const response = await assetApi.get(row.id);
-  if (response.success) {
-    detail.value = response.data;
-    detailVisible.value = true;
+  try {
+    const response = await assetApi.get(row.id);
+    if (response.success) {
+      detail.value = response.data;
+      detailVisible.value = true;
+    }
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "资产详情加载失败"));
   }
 };
 
@@ -445,27 +475,68 @@ const openCreate = () => {
 };
 
 const openEdit = async (row: AssetListItem) => {
-  const response = await assetApi.get(row.id);
-  if (response.success) {
-    Object.assign(form, response.data);
-    if (!form.computerDetail) {
-      form.computerDetail = resetComputerDetail();
-    }
-    if (!form.departmentId && form.useDepartmentName) {
-      const match = departments.value.find((dept) => dept.name === form.useDepartmentName);
-      if (match) {
-        form.departmentId = match.id;
+  try {
+    const response = await assetApi.get(row.id);
+    if (response.success) {
+      Object.assign(form, response.data);
+      if (!form.computerDetail) {
+        form.computerDetail = resetComputerDetail();
       }
+      if (!form.departmentId && form.useDepartmentName) {
+        const match = departments.value.find((dept) => dept.name === form.useDepartmentName);
+        if (match) {
+          form.departmentId = match.id;
+        }
+      }
+      if (form.departmentId && !form.useDepartmentName) {
+        form.useDepartmentName = departmentName(form.departmentId);
+      }
+      formVisible.value = true;
     }
-    if (form.departmentId && !form.useDepartmentName) {
-      form.useDepartmentName = departmentName(form.departmentId);
-    }
-    formVisible.value = true;
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "资产编辑数据加载失败"));
   }
 };
 
 const save = async () => {
-  const payload = { ...form };
+  if (!normalizeOptionalText(form.name)) {
+    ElMessage.error("请填写资产名称");
+    return;
+  }
+  const payload: Record<string, any> = {
+    ...form,
+    name: normalizeOptionalText(form.name),
+    type: form.type || "COMPUTER",
+    assetCode: normalizeOptionalText(form.assetCode),
+    deviceCode: normalizeOptionalText(form.deviceCode),
+    category: normalizeOptionalText(form.category),
+    location: normalizeOptionalText(form.location),
+    usePersonName: normalizeOptionalText(form.usePersonName),
+    departmentId: normalizeOptionalNumber(form.departmentId) ?? null,
+    useDepartmentName: normalizeOptionalText(form.useDepartmentName),
+    status: form.status || "IN_STOCK",
+    purchaseDate: toNullableDate(form.purchaseDate),
+    startUseDate: toNullableDate(form.startUseDate),
+    originalValue: normalizeOptionalNumber(form.originalValue),
+    remark: normalizeOptionalText(form.remark),
+    computerDetail: form.type === "COMPUTER"
+      ? {
+          cpu: normalizeOptionalText(form.computerDetail?.cpu),
+          memory: normalizeOptionalText(form.computerDetail?.memory),
+          storage: normalizeOptionalText(form.computerDetail?.storage),
+          diskType: normalizeOptionalText(form.computerDetail?.diskType),
+          diskSerialNumber: normalizeOptionalText(form.computerDetail?.diskSerialNumber),
+          graphics: normalizeOptionalText(form.computerDetail?.graphics),
+          monitorSize: normalizeOptionalText(form.computerDetail?.monitorSize),
+          os: normalizeOptionalText(form.computerDetail?.os),
+          osInstallDate: toNullableDate(form.computerDetail?.osInstallDate),
+          ipAddress: normalizeOptionalText(form.computerDetail?.ipAddress),
+          macAddress: normalizeOptionalText(form.computerDetail?.macAddress),
+          usbBlocked: Boolean(form.computerDetail?.usbBlocked),
+          warrantyEndDate: toNullableDate(form.computerDetail?.warrantyEndDate)
+        }
+      : null
+  };
   if (payload.departmentId && !payload.useDepartmentName) {
     payload.useDepartmentName = departmentName(payload.departmentId);
   }
@@ -475,16 +546,19 @@ const save = async () => {
   if (!payload.assetCode) {
     delete payload.assetCode;
   }
-  if (payload.type !== "COMPUTER") {
-    payload.computerDetail = null;
+  try {
+    if (payload.id) {
+      await assetApi.update(payload.id, payload);
+      ElMessage.success("资产已更新");
+    } else {
+      await assetApi.create(payload);
+      ElMessage.success("资产已创建");
+    }
+    formVisible.value = false;
+    await load();
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "保存失败，请检查填写内容"));
   }
-  if (payload.id) {
-    await assetApi.update(payload.id, payload);
-  } else {
-    await assetApi.create(payload);
-  }
-  formVisible.value = false;
-  await load();
 };
 
 watch(
@@ -499,22 +573,31 @@ watch(
 );
 
 const remove = async (row: AssetListItem) => {
-  await assetApi.remove(row.id);
-  await load();
+  try {
+    await assetApi.remove(row.id);
+    ElMessage.success("资产已删除");
+    await load();
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "删除失败"));
+  }
 };
 
 const exportExcel = async () => {
-  const blob = await assetApi.export({
-    keyword: filters.keyword || undefined,
-    category: filters.category || undefined,
-    status: filters.status || undefined
-  });
-  const url = URL.createObjectURL(blob as unknown as Blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "资产台账.xlsx";
-  link.click();
-  URL.revokeObjectURL(url);
+  try {
+    const blob = await assetApi.export({
+      keyword: filters.keyword || undefined,
+      category: filters.category || undefined,
+      status: filters.status || undefined
+    });
+    const url = URL.createObjectURL(blob as unknown as Blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "资产台账.xlsx";
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "导出失败"));
+  }
 };
 
 const handleImport = async (options: any) => {
@@ -535,13 +618,17 @@ const handleImport = async (options: any) => {
 };
 
 const downloadTemplate = async () => {
-  const blob = await assetApi.downloadTemplate();
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "资产导入模板.xlsx";
-  link.click();
-  URL.revokeObjectURL(url);
+  try {
+    const blob = await assetApi.downloadTemplate();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "资产导入模板.xlsx";
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (err: any) {
+    ElMessage.error(errorMessage(err, "模板下载失败"));
+  }
 };
 
 const safeText = (value?: string | null) => {

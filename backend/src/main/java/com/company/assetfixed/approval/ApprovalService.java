@@ -15,7 +15,7 @@ public interface ApprovalService {
 
   void handleExternalCallback(ApprovalCallbackRequest request);
 
-  PageResponse<ApprovalInstance> listApprovals(String businessType, Long businessId, int page, int size);
+  PageResponse<ApprovalInstance> listApprovals(String businessType, Long businessId, Long requesterId, int page, int size);
 
   PageResponse<ApprovalTask> listTasks(Long approverId, ApprovalTask.Status status, int page, int size);
 

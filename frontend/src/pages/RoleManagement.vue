@@ -125,13 +125,17 @@ const roleFormTitle = computed(() => (roleForm.value.id ? "编辑角色" : "新�
 const roleTypeLabel = (value?: string) => (value === "SYSTEM" ? "系统角色" : "部门角色");
 
 const loadRoles = async () => {
-  await orgStore.loadRoles();
-  if (selectedRole.value) {
-    const match = roles.value.find((item) => item.id === selectedRole.value?.id) || null;
-    selectedRole.value = match;
-    if (match) {
-      await loadRolePermissions(match.id);
+  try {
+    await orgStore.loadRoles();
+    if (selectedRole.value) {
+      const match = roles.value.find((item) => item.id === selectedRole.value?.id) || null;
+      selectedRole.value = match;
+      if (match) {
+        await loadRolePermissions(match.id);
+      }
     }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "角色列表加载失败");
   }
 };
 
@@ -158,18 +162,22 @@ const saveRole = async () => {
     ElMessage.error("请填写角色编码与名称");
     return;
   }
-  if (roleForm.value.id) {
-    const payload = { name: roleForm.value.name, type: roleForm.value.type };
-    await orgApi.updateRole(roleForm.value.id, payload);
-    ElMessage.success("角色已更新");
-  } else {
-    const payload = { code: roleForm.value.code, name: roleForm.value.name, type: roleForm.value.type };
-    await orgApi.createRole(payload);
-    ElMessage.success("角色已创建");
+  try {
+    if (roleForm.value.id) {
+      const payload = { name: roleForm.value.name, type: roleForm.value.type };
+      await orgApi.updateRole(roleForm.value.id, payload);
+      ElMessage.success("角色已更新");
+    } else {
+      const payload = { code: roleForm.value.code, name: roleForm.value.name, type: roleForm.value.type };
+      await orgApi.createRole(payload);
+      ElMessage.success("角色已创建");
+    }
+    roleFormVisible.value = false;
+    await orgStore.refreshRoles();
+    await loadRoles();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "角色保存失败");
   }
-  roleFormVisible.value = false;
-  await orgStore.refreshRoles();
-  await loadRoles();
 };
 
 const removeRole = async (role: Role) => {
@@ -177,14 +185,18 @@ const removeRole = async (role: Role) => {
     ElMessage.error("当前账号没有角色管理权限");
     return;
   }
-  await orgApi.deleteRole(role.id);
-  ElMessage.success("角色已删除");
-  if (selectedRole.value?.id === role.id) {
-    selectedRole.value = null;
-    previewPermissions.value = [];
+  try {
+    await orgApi.deleteRole(role.id);
+    ElMessage.success("角色已删除");
+    if (selectedRole.value?.id === role.id) {
+      selectedRole.value = null;
+      previewPermissions.value = [];
+    }
+    await orgStore.refreshRoles();
+    await loadRoles();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "角色删除失败");
   }
-  await orgStore.refreshRoles();
-  await loadRoles();
 };
 
 const openPermission = async (role: Role) => {
@@ -194,10 +206,14 @@ const openPermission = async (role: Role) => {
 };
 
 const loadRolePermissions = async (roleId: number) => {
-  const resp = await orgApi.listRolePermissions(roleId);
-  if (resp.success) {
-    selectedPermissions.value = resp.data;
-    previewPermissions.value = permissionOptions.filter((item) => resp.data.includes(item.code));
+  try {
+    const resp = await orgApi.listRolePermissions(roleId);
+    if (resp.success) {
+      selectedPermissions.value = resp.data;
+      previewPermissions.value = permissionOptions.filter((item) => resp.data.includes(item.code));
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "角色权限加载失败");
   }
 };
 
@@ -207,11 +223,15 @@ const savePermissions = async () => {
     return;
   }
   if (!selectedRole.value) return;
-  await orgApi.updateRolePermissions(selectedRole.value.id, selectedPermissions.value);
-  ElMessage.success("权限已保存");
-  await orgStore.refreshRoles();
-  permissionVisible.value = false;
-  previewPermissions.value = permissionOptions.filter((item) => selectedPermissions.value.includes(item.code));
+  try {
+    await orgApi.updateRolePermissions(selectedRole.value.id, selectedPermissions.value);
+    ElMessage.success("权限已保存");
+    await orgStore.refreshRoles();
+    permissionVisible.value = false;
+    previewPermissions.value = permissionOptions.filter((item) => selectedPermissions.value.includes(item.code));
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "权限保存失败");
+  }
 };
 
 onMounted(loadRoles);

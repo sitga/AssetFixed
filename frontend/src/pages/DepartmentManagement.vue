@@ -89,7 +89,11 @@ const parentOptions = computed(() =>
 );
 
 const load = async () => {
-  await orgStore.loadDepartments();
+  try {
+    await orgStore.loadDepartments();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "部门列表加载失败");
+  }
 };
 
 const openForm = (dept?: Department) => {
@@ -122,24 +126,28 @@ const save = async () => {
     ElMessage.error("请填写部门名称和编码");
     return;
   }
-  if (form.id) {
-    await orgApi.updateDepartment(form.id, {
-      name: form.name,
-      code: form.code,
-      parentId: form.parentId ?? null,
-      active: form.active
-    });
-    ElMessage.success("部门已更新");
-  } else {
-    await orgApi.createDepartment({
-      name: form.name,
-      code: form.code,
-      parentId: form.parentId ?? null
-    });
-    ElMessage.success("部门已创建");
+  try {
+    if (form.id) {
+      await orgApi.updateDepartment(form.id, {
+        name: form.name,
+        code: form.code,
+        parentId: form.parentId ?? null,
+        active: form.active
+      });
+      ElMessage.success("部门已更新");
+    } else {
+      await orgApi.createDepartment({
+        name: form.name,
+        code: form.code,
+        parentId: form.parentId ?? null
+      });
+      ElMessage.success("部门已创建");
+    }
+    formVisible.value = false;
+    await orgStore.refreshDepartments();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "保存失败，请检查部门信息");
   }
-  formVisible.value = false;
-  await orgStore.refreshDepartments();
 };
 
 const remove = async (dept: Department) => {
@@ -156,9 +164,13 @@ const remove = async (dept: Department) => {
   } catch {
     return;
   }
-  await orgApi.deleteDepartment(dept.id);
-  ElMessage.success("部门已删除");
-  await orgStore.refreshDepartments();
+  try {
+    await orgApi.deleteDepartment(dept.id);
+    ElMessage.success("部门已删除");
+    await orgStore.refreshDepartments();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "删除部门失败");
+  }
 };
 
 onMounted(load);

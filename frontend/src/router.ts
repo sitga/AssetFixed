@@ -3,6 +3,7 @@ import Dashboard from "./pages/Dashboard.vue";
 import AssetList from "./pages/AssetList.vue";
 import ApprovalList from "./pages/ApprovalList.vue";
 import DepreciationList from "./pages/DepreciationList.vue";
+import AuditLogList from "./pages/AuditLogList.vue";
 import Login from "./pages/Login.vue";
 import DepartmentManagement from "./pages/DepartmentManagement.vue";
 import RoleManagement from "./pages/RoleManagement.vue";
@@ -16,9 +17,18 @@ const routes = [
   { path: "/dashboard", component: Dashboard, meta: { anyPerm: ["asset:read"] } },
   { path: "/assets", component: AssetList, meta: { anyPerm: ["asset:read"] } },
   { path: "/approvals", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/acceptance", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/assign", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/return", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
   { path: "/approvals/change", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
   { path: "/approvals/transfer", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/deactivate", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/repair", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/scrap", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/inventory", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals/templates", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
   { path: "/depreciation", component: DepreciationList, meta: { anyPerm: ["depreciation:read"] } },
+  { path: "/audit", component: AuditLogList, meta: { anyPerm: ["audit:read"] } },
   { path: "/org/departments", component: DepartmentManagement, meta: { anyPerm: ["org:manage"] } },
   { path: "/org/roles", component: RoleManagement, meta: { anyPerm: ["org:manage"] } },
   { path: "/org/users", component: UserManagement, meta: { anyPerm: ["org:manage"] } }

@@ -3,29 +3,16 @@
     <div class="page-header">
       <div>
         <div class="page-title">审批中心</div>
-        <div class="page-sub">资产变更、调拨、领用、维修等审批统一在此处理</div>
+        <div class="page-sub">{{ pageSubTitle }}</div>
       </div>
       <div class="page-actions">
-        <el-button type="primary" @click="openCreate">新建审批</el-button>
-        <el-button @click="openTemplates">模板配置</el-button>
+        <el-button v-if="!isTemplateRoute && canSubmitApproval" @click="openCreate">新建审批</el-button>
+        <el-button v-if="isTemplateRoute && canTemplateManage" @click="openTemplateForm()">新增模板</el-button>
         <el-button @click="load">刷新</el-button>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">审批流程入口</div>
-      <el-collapse v-model="flowActive" class="flow-collapse">
-        <el-collapse-item v-for="item in visibleFlowItems" :key="item.value" :name="item.value">
-          <template #title>{{ item.label }}</template>
-          <div class="flow-item">
-            <div class="flow-desc">{{ item.desc }}</div>
-            <el-button type="primary" size="small" @click="openCreateWithType(item.value)">发起审批</el-button>
-          </div>
-        </el-collapse-item>
-      </el-collapse>
-    </div>
-
-    <div class="page-grid">
+    <div v-if="!isTemplateRoute" class="page-grid" :class="{ 'single-col': !canProcessApproval }">
       <div class="panel">
         <div class="panel-title">审批实例</div>
         <el-table :data="items" size="small" height="320">
@@ -39,7 +26,7 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="panel">
+      <div v-if="canProcessApproval" class="panel">
         <div class="panel-title">我的任务</div>
         <el-table :data="tasks" size="small" height="320">
           <el-table-column prop="id" label="任务编号" width="80" />
@@ -61,8 +48,8 @@
     <el-dialog v-model="formVisible" width="min(760px, 92vw)" title="新建审批">
       <el-form :model="form" label-width="120px">
         <el-form-item label="审批类型">
-          <el-select v-model="form.eventType" style="width: 260px">
-            <el-option v-for="item in approvalTypes" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="form.eventType" style="width: 260px" :disabled="eventTypeLocked">
+            <el-option v-for="item in scopedApprovalTypes" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="资产">
@@ -230,12 +217,12 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="templateVisible" width="min(1400px, 96vw)" title="审批模板配置">
+    <div v-if="isTemplateRoute && canTemplateManage" class="panel">
       <div class="template-layout">
         <div class="template-panel">
           <div class="panel-title">模板列表</div>
           <div class="panel-actions">
-            <el-button size="small" type="primary" @click="openTemplateForm()">新增模板</el-button>
+            <el-button size="small" @click="openTemplateForm()">新增模板</el-button>
           </div>
           <el-table :data="templates" size="small" height="380" @row-click="selectTemplate">
             <el-table-column prop="id" label="编号" width="60" />
@@ -283,7 +270,10 @@
           </el-table>
         </div>
       </div>
-    </el-dialog>
+    </div>
+    <div v-if="isTemplateRoute && !canTemplateManage" class="panel">
+      <el-empty description="仅系统管理员可配置审批模板" />
+    </div>
 
     <el-dialog v-model="assetSearchVisible" width="min(880px, 94vw)" title="资产查询">
       <div class="search-bar">
@@ -394,8 +384,13 @@ import {
 import { assetApi, type AssetListItem, type AssetDetail } from "../api/asset";
 import type { Department, Role, UserAccount } from "../api/org";
 import { useOrgStore } from "../store/org";
+import { useAuthStore } from "../store/auth";
 
 const route = useRoute();
+const auth = useAuthStore();
+const canSubmitApproval = computed(() => auth.hasAny(["approval:submit", "approval:write"]));
+const canProcessApproval = computed(() => auth.hasPermission("admin:all"));
+const canTemplateManage = computed(() => auth.hasPermission("admin:all"));
 const defaultEventType = ref("CHANGE");
 const items = ref<ApprovalInstance[]>([]);
 const tasks = ref<ApprovalTask[]>([]);
@@ -409,7 +404,6 @@ const assetResults = ref<AssetListItem[]>([]);
 const assetSearching = ref(false);
 const formVisible = ref(false);
 const submitting = ref(false);
-const flowActive = ref<string[]>([]);
 
 const form = reactive({
   eventType: "CHANGE",
@@ -423,35 +417,41 @@ const form = reactive({
   note: ""
 });
 
-const flowItems = [
-  { value: "CHANGE", label: "资产变更", desc: "资产信息调整、使用人或部门变更" },
-  { value: "TRANSFER", label: "资产调拨", desc: "资产跨部门调拨与交接" },
-  { value: "ASSIGN", label: "资产领用", desc: "资产领用与使用人确认" },
-  { value: "RETURN", label: "资产归还", desc: "使用结束归还入库" },
-  { value: "REPAIR", label: "资产维修", desc: "资产送修或维修流程" },
-  { value: "SCRAP", label: "资产报废", desc: "资产报废审批" },
-  { value: "DISPOSE", label: "资产处置", desc: "资产处置与清理" },
-  { value: "INVENTORY", label: "资产盘点", desc: "资产盘点与差异处理" }
-];
-
-const visibleFlowItems = computed(() => {
-  if (route.path.endsWith("/change")) return flowItems.filter((item) => item.value === "CHANGE");
-  if (route.path.endsWith("/transfer")) return flowItems.filter((item) => item.value === "TRANSFER");
-  return flowItems;
-});
-
 const approvalTypes = [
-  { value: "CHANGE", label: "资产变更" },
-  { value: "TRANSFER", label: "资产调拨" },
+  { value: "INBOUND", label: "资产验收" },
   { value: "ASSIGN", label: "资产领用" },
   { value: "RETURN", label: "资产归还" },
+  { value: "CHANGE", label: "资产变更" },
+  { value: "TRANSFER", label: "资产调拨" },
   { value: "REPAIR", label: "资产维修" },
   { value: "SCRAP", label: "资产报废" },
-  { value: "DISPOSE", label: "资产处置" },
+  { value: "DISPOSE", label: "资产停用" },
   { value: "INVENTORY", label: "资产盘点" }
 ];
 
-const templateVisible = ref(false);
+const routeEventTypeMap: Record<string, string> = {
+  "/approvals/acceptance": "INBOUND",
+  "/approvals/assign": "ASSIGN",
+  "/approvals/return": "RETURN",
+  "/approvals/change": "CHANGE",
+  "/approvals/transfer": "TRANSFER",
+  "/approvals/deactivate": "DISPOSE",
+  "/approvals/repair": "REPAIR",
+  "/approvals/scrap": "SCRAP",
+  "/approvals/inventory": "INVENTORY"
+};
+
+const routeMenuLabelMap: Record<string, string> = {
+  "/approvals/acceptance": "资产验收审批",
+  "/approvals/assign": "资产领用审批",
+  "/approvals/return": "资产归还审批",
+  "/approvals/change": "资产变更审批",
+  "/approvals/transfer": "资产调拨审批",
+  "/approvals/deactivate": "资产停用审批",
+  "/approvals/repair": "资产维修审批",
+  "/approvals/scrap": "资产报废审批",
+  "/approvals/inventory": "资产盘点审批"
+};
 const templateFormVisible = ref(false);
 const nodeFormVisible = ref(false);
 const templates = ref<ApprovalTemplate[]>([]);
@@ -482,7 +482,7 @@ const statusLabelMap: Record<string, string> = {
 const statusLabel = (value: string) => statusLabelMap[value] ?? value;
 const assetTypeLabelMap: Record<string, string> = {
   COMPUTER: "电脑",
-  PHYSICAL: "实物"
+  PHYSICAL: "办公设备"
 };
 const assetStatusLabelMap: Record<string, string> = {
   IN_STOCK: "在库",
@@ -510,13 +510,37 @@ const nodeApproverLabel = (node: ApprovalNode) => {
 };
 
 const load = async () => {
-  const response = await approvalApi.list({ page: 0, size: 20 });
-  if (response.success) {
-    items.value = response.data.items;
+  if (isTemplateRoute.value) {
+    if (canTemplateManage.value) {
+      await loadTemplates();
+    }
+    return;
   }
-  const taskResp = await approvalApi.listTasks({ status: "PENDING", page: 0, size: 20 });
-  if (taskResp.success) {
-    tasks.value = taskResp.data.items;
+  const response = await approvalApi.list({
+    page: 0,
+    size: 20,
+    requesterId: auth.hasPermission("admin:all") ? undefined : auth.userId || undefined
+  });
+  if (response.success) {
+    const eventType = activeRouteEventType.value;
+    items.value = eventType
+      ? response.data.items.filter((item: any) => {
+          try {
+            const payload = item.payload ? JSON.parse(item.payload) : null;
+            return payload?.eventType === eventType;
+          } catch {
+            return false;
+          }
+        })
+      : response.data.items;
+  }
+  if (canProcessApproval.value) {
+    const taskResp = await approvalApi.listTasks({ status: "PENDING", page: 0, size: 20 });
+    if (taskResp.success) {
+      tasks.value = taskResp.data.items;
+    }
+  } else {
+    tasks.value = [];
   }
 };
 
@@ -526,23 +550,45 @@ const loadOptions = async () => {
   await orgStore.loadRoles();
 };
 
+const activeRouteEventType = computed(() => routeEventTypeMap[route.path] || null);
+const isTemplateRoute = computed(() => route.path === "/approvals/templates");
+const eventTypeLocked = computed(() => Boolean(activeRouteEventType.value));
+const pageSubTitle = computed(() => {
+  if (isTemplateRoute.value) {
+    return "审批模板与流程节点配置";
+  }
+  const routeLabel = routeMenuLabelMap[route.path];
+  if (routeLabel) {
+    return `${routeLabel}与任务处理`;
+  }
+  return "审批提交与流程状态查看";
+});
+const scopedApprovalTypes = computed(() => {
+  if (isTemplateRoute.value) {
+    return approvalTypes;
+  }
+  if (!activeRouteEventType.value) {
+    return approvalTypes;
+  }
+  return approvalTypes.filter((item) => item.value === activeRouteEventType.value);
+});
+
 const resolveEventTypeFromRoute = () => {
-  if (route.path.endsWith("/transfer")) return "TRANSFER";
-  if (route.path.endsWith("/change")) return "CHANGE";
-  return "CHANGE";
+  if (isTemplateRoute.value) {
+    return "CHANGE";
+  }
+  return routeEventTypeMap[route.path] || "CHANGE";
 };
 
 watch(
   () => route.path,
-  () => {
+  async () => {
     const nextType = resolveEventTypeFromRoute();
     defaultEventType.value = nextType;
     if (!formVisible.value) {
       form.eventType = nextType;
     }
-    if (flowActive.value.length === 0) {
-      flowActive.value = [nextType];
-    }
+    await load();
   },
   { immediate: true }
 );
@@ -564,19 +610,12 @@ const resetForm = () => {
 };
 
 const openCreate = () => {
+  if (!canSubmitApproval.value) {
+    ElMessage.error("当前账号没有审批提交权限");
+    return;
+  }
   resetForm();
   formVisible.value = true;
-};
-
-const openCreateWithType = (eventType: string) => {
-  resetForm();
-  form.eventType = eventType;
-  formVisible.value = true;
-};
-
-const openTemplates = async () => {
-  templateVisible.value = true;
-  await loadTemplates();
 };
 
 const openAssetSearch = () => {
@@ -619,8 +658,10 @@ const selectAsset = async (asset: AssetListItem) => {
 };
 
 const showFromDepartment = computed(() => ["CHANGE", "TRANSFER", "RETURN", "INVENTORY"].includes(form.eventType));
-const showToDepartment = computed(() => ["TRANSFER", "ASSIGN", "REPAIR"].includes(form.eventType));
-const showFromUser = computed(() => ["CHANGE", "TRANSFER", "RETURN", "REPAIR", "INVENTORY"].includes(form.eventType));
+const showToDepartment = computed(() => ["INBOUND", "TRANSFER", "ASSIGN", "REPAIR"].includes(form.eventType));
+const showFromUser = computed(() =>
+  ["INBOUND", "CHANGE", "TRANSFER", "RETURN", "REPAIR", "INVENTORY"].includes(form.eventType)
+);
 const showToUser = computed(() => ["TRANSFER", "ASSIGN"].includes(form.eventType));
 const fromDepartmentLabel = computed(() => {
   if (form.eventType === "TRANSFER") return "调拨原部门";
@@ -629,11 +670,13 @@ const fromDepartmentLabel = computed(() => {
   return "变更部门";
 });
 const toDepartmentLabel = computed(() => {
+  if (form.eventType === "INBOUND") return "验收归属部门";
   if (form.eventType === "ASSIGN") return "领用部门";
   if (form.eventType === "REPAIR") return "维修部门";
   return "调拨目标部门";
 });
 const fromUserLabel = computed(() => {
+  if (form.eventType === "INBOUND") return "验收人";
   if (form.eventType === "TRANSFER") return "调拨人";
   if (form.eventType === "RETURN") return "归还人";
   if (form.eventType === "REPAIR") return "送修人";
@@ -647,18 +690,20 @@ const toUserLabel = computed(() => {
 
 const reasonLabel = computed(() => {
   switch (form.eventType) {
-    case "TRANSFER":
-      return "调拨原因";
+    case "INBOUND":
+      return "验收说明";
     case "ASSIGN":
       return "领用原因";
     case "RETURN":
       return "归还说明";
+    case "TRANSFER":
+      return "调拨原因";
     case "REPAIR":
       return "维修原因";
     case "SCRAP":
       return "报废原因";
     case "DISPOSE":
-      return "处置原因";
+      return "停用原因";
     case "INVENTORY":
       return "盘点结果";
     default:
@@ -697,11 +742,19 @@ const safeText = (value?: string | null) => {
 };
 
 const approve = async (task: ApprovalTask, approved: boolean) => {
+  if (!canProcessApproval.value) {
+    ElMessage.error("当前账号没有审批处理权限");
+    return;
+  }
   await approvalApi.action(task.id, approved, approved ? "同意" : "拒绝");
   await load();
 };
 
 const submit = async () => {
+  if (!canSubmitApproval.value) {
+    ElMessage.error("当前账号没有审批提交权限");
+    return;
+  }
   if (!form.assetId) {
     ElMessage.error("请选择资产");
     return;
@@ -758,6 +811,10 @@ const selectTemplate = async (template: ApprovalTemplate) => {
 };
 
 const openTemplateForm = (template?: ApprovalTemplate) => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   if (template) {
     editingTemplateId.value = template.id;
     templateForm.businessType = template.businessType;
@@ -773,6 +830,10 @@ const openTemplateForm = (template?: ApprovalTemplate) => {
 };
 
 const saveTemplate = async () => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   if (!templateForm.name) {
     ElMessage.error("请输入模板名称");
     return;
@@ -793,6 +854,10 @@ const saveTemplate = async () => {
 };
 
 const activateTemplate = async (template: ApprovalTemplate) => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   const resp = await approvalApi.activateTemplate(template.id);
   if (resp.success) {
     ElMessage.success("模板已启用");
@@ -801,6 +866,10 @@ const activateTemplate = async (template: ApprovalTemplate) => {
 };
 
 const removeTemplate = async (template: ApprovalTemplate) => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   await approvalApi.deleteTemplate(template.id);
   ElMessage.success("模板已删除");
   selectedTemplate.value = null;
@@ -809,6 +878,10 @@ const removeTemplate = async (template: ApprovalTemplate) => {
 };
 
 const openNodeForm = (node?: ApprovalNode) => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   if (!selectedTemplate.value) {
     ElMessage.error("请先选择模板");
     return;
@@ -834,6 +907,10 @@ const openNodeForm = (node?: ApprovalNode) => {
 };
 
 const saveNode = async () => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   if (!selectedTemplate.value) return;
   if (!nodeForm.name) {
     ElMessage.error("请输入节点名称");
@@ -859,6 +936,10 @@ const saveNode = async () => {
 };
 
 const removeNode = async (node: ApprovalNode) => {
+  if (!canTemplateManage.value) {
+    ElMessage.error("仅系统管理员可配置模板");
+    return;
+  }
   if (!selectedTemplate.value) return;
   await approvalApi.deleteNode(selectedTemplate.value.id, node.id);
   ElMessage.success("节点已删除");
@@ -904,6 +985,10 @@ onMounted(loadOptions);
   gap: 16px;
 }
 
+.page-grid.single-col {
+  grid-template-columns: 1fr;
+}
+
 .asset-picker {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -934,22 +1019,6 @@ onMounted(loadOptions);
   display: flex;
   justify-content: flex-end;
   margin-bottom: 8px;
-}
-
-.flow-collapse :deep(.el-collapse-item__header) {
-  font-weight: 600;
-}
-
-.flow-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.flow-desc {
-  color: #475569;
 }
 
 .template-layout {

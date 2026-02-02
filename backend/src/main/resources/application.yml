@@ -39,3 +39,13 @@ app:
   pagination:
     default-size: 20
     max-size: 200
+
+springdoc:
+  api-docs:
+    path: /api/api-docs
+  swagger-ui:
+    path: /api/swagger-ui
+    config-url: ../api-docs/swagger-config
+    url: ../api-docs
+    disable-swagger-default-url: true
+    display-request-duration: true

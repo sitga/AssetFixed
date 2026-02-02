@@ -1,8 +1,7 @@
-﻿<template>
+<template>
   <div class="login-page">
     <div class="login-card">
       <div class="login-title">固定资产管理系统</div>
-      <div class="login-sub">企业内网安全访问</div>
       <el-form :model="form" @submit.prevent>
         <el-form-item>
           <el-input v-model="form.username" placeholder="用户名" />
@@ -10,9 +9,7 @@
         <el-form-item>
           <el-input v-model="form.password" type="password" placeholder="密码" show-password />
         </el-form-item>
-        <el-button type="primary" style="width: 100%" @click="submit" :loading="loading">
-          登录
-        </el-button>
+        <el-button style="width: 100%" @click="submit" :loading="loading">登录</el-button>
       </el-form>
       <div class="login-note">默认管理员账号：admin / admin123</div>
     </div>
@@ -51,33 +48,31 @@ const submit = async () => {
 <style scoped>
 .login-page {
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at top, #edf2f7, #f9f4e6 55%, #f6f0dd 100%);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #d9eaf8;
 }
 
 .login-card {
-  width: min(360px, 90vw);
-  background: #ffffff;
+  width: min(390px, 92vw);
   border-radius: 18px;
-  padding: 32px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+  border: 1px solid #b7d2e8;
+  background: rgba(247, 251, 255, 0.95);
+  padding: 28px;
+  box-shadow: 0 20px 44px rgba(16, 51, 77, 0.16);
 }
 
 .login-title {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
-}
-
-.login-sub {
-  margin: 6px 0 18px;
-  color: #64748b;
+  color: #10334d;
+  margin-bottom: 18px;
 }
 
 .login-note {
-  margin-top: 16px;
+  margin-top: 14px;
   font-size: 12px;
-  color: #94a3b8;
+  color: #6c879c;
 }
 </style>

@@ -121,18 +121,30 @@ const userForm = reactive({
 const userFormTitle = computed(() => (userForm.id ? "编辑用户" : "新增用户"));
 
 const loadUsers = async () => {
-  const resp = await orgApi.listUsers({ page: 0, size: 200, departmentId: filters.departmentId });
-  if (resp.success) {
-    users.value = resp.data.items;
+  try {
+    const resp = await orgApi.listUsers({ page: 0, size: 200, departmentId: filters.departmentId });
+    if (resp.success) {
+      users.value = resp.data.items;
+    }
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "用户列表加载失败");
   }
 };
 
 const loadDepartments = async () => {
-  await orgStore.loadDepartments();
+  try {
+    await orgStore.loadDepartments();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "部门数据加载失败");
+  }
 };
 
 const loadRoles = async () => {
-  await orgStore.loadRoles();
+  try {
+    await orgStore.loadRoles();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "角色数据加载失败");
+  }
 };
 
 const departmentName = (id?: number) => departments.value.find((dept) => dept.id === id)?.name ?? "";
@@ -181,32 +193,36 @@ const saveUser = async () => {
     ElMessage.error("新建用户必须设置密码");
     return;
   }
-  if (userForm.id) {
-    const payload = {
-      displayName: userForm.displayName,
-      password: userForm.password || undefined,
-      departmentId: userForm.departmentId ?? null,
-      email: userForm.email,
-      phone: userForm.phone,
-      active: userForm.active
-    };
-    await orgApi.updateUser(userForm.id, payload);
-    ElMessage.success("用户已更新");
-  } else {
-    const payload = {
-      username: userForm.username,
-      displayName: userForm.displayName,
-      password: userForm.password,
-      departmentId: userForm.departmentId ?? null,
-      email: userForm.email,
-      phone: userForm.phone
-    };
-    await orgApi.createUser(payload);
-    ElMessage.success("用户已创建");
+  try {
+    if (userForm.id) {
+      const payload = {
+        displayName: userForm.displayName,
+        password: userForm.password || undefined,
+        departmentId: userForm.departmentId ?? null,
+        email: userForm.email,
+        phone: userForm.phone,
+        active: userForm.active
+      };
+      await orgApi.updateUser(userForm.id, payload);
+      ElMessage.success("用户已更新");
+    } else {
+      const payload = {
+        username: userForm.username,
+        displayName: userForm.displayName,
+        password: userForm.password,
+        departmentId: userForm.departmentId ?? null,
+        email: userForm.email,
+        phone: userForm.phone
+      };
+      await orgApi.createUser(payload);
+      ElMessage.success("用户已创建");
+    }
+    userFormVisible.value = false;
+    await orgStore.refreshUsers();
+    await loadUsers();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "用户保存失败");
   }
-  userFormVisible.value = false;
-  await orgStore.refreshUsers();
-  await loadUsers();
 };
 
 const deactivate = async (user: UserAccount) => {
@@ -214,19 +230,27 @@ const deactivate = async (user: UserAccount) => {
     ElMessage.error("当前账号没有用户管理权限");
     return;
   }
-  await orgApi.deactivateUser(user.id);
-  ElMessage.success("用户已停用");
-  await orgStore.refreshUsers();
-  await loadUsers();
+  try {
+    await orgApi.deactivateUser(user.id);
+    ElMessage.success("用户已停用");
+    await orgStore.refreshUsers();
+    await loadUsers();
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "停用用户失败");
+  }
 };
 
 const openUserRoles = async (user: UserAccount) => {
   selectedUser.value = user;
-  const resp = await orgApi.listUserRoles(user.id);
-  if (resp.success) {
-    selectedRoleIds.value = resp.data;
+  try {
+    const resp = await orgApi.listUserRoles(user.id);
+    if (resp.success) {
+      selectedRoleIds.value = resp.data;
+    }
+    roleAssignVisible.value = true;
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "用户角色加载失败");
   }
-  roleAssignVisible.value = true;
 };
 
 const saveUserRoles = async () => {
@@ -235,10 +259,14 @@ const saveUserRoles = async () => {
     return;
   }
   if (!selectedUser.value) return;
-  await orgApi.assignRoles(selectedUser.value.id, selectedRoleIds.value);
-  ElMessage.success("角色已分配");
-  await orgStore.refreshUsers();
-  roleAssignVisible.value = false;
+  try {
+    await orgApi.assignRoles(selectedUser.value.id, selectedRoleIds.value);
+    ElMessage.success("角色已分配");
+    await orgStore.refreshUsers();
+    roleAssignVisible.value = false;
+  } catch (err: any) {
+    ElMessage.error(err?.response?.data?.message || "角色分配失败");
+  }
 };
 
 watch(() => filters.departmentId, loadUsers);

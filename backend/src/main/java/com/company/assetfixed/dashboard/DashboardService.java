@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DashboardService {
+  private static final int DAILY_WINDOW_DAYS = 30;
   private final DataScopeService dataScopeService;
 
   @PersistenceContext
@@ -68,7 +69,7 @@ public class DashboardService {
 
   private List<DashboardResponse.DailyCount> buildDailyCounts(DataScopeService.DataScope scope) {
     LocalDate endDate = LocalDate.now();
-    LocalDate startDate = endDate.minusDays(13);
+    LocalDate startDate = endDate.minusDays(DAILY_WINDOW_DAYS - 1L);
     var startInstant = startDate.atStartOfDay(ZoneId.systemDefault()).toInstant();
 
     String base = " from Asset a";
@@ -101,7 +102,7 @@ public class DashboardService {
     }
 
     List<DashboardResponse.DailyCount> result = new ArrayList<>();
-    for (int i = 0; i < 14; i++) {
+    for (int i = 0; i < DAILY_WINDOW_DAYS; i++) {
       LocalDate date = startDate.plusDays(i);
       long count = countMap.getOrDefault(date, 0L);
       result.add(new DashboardResponse.DailyCount(date.toString(), count));

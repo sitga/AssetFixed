@@ -6,6 +6,8 @@ export interface ApprovalInstance {
   businessId: number;
   title: string;
   status: string;
+  requesterId?: number;
+  payload?: string;
   externalInstanceId?: string;
 }
 
