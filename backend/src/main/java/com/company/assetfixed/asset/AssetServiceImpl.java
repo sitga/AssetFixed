@@ -11,6 +11,10 @@ import com.company.assetfixed.asset.dto.AssetListItem;
 import com.company.assetfixed.asset.dto.AssetUpdateRequest;
 import com.company.assetfixed.asset.dto.ComputerDetailInput;
 import com.company.assetfixed.asset.dto.PhysicalDetailInput;
+import com.company.assetfixed.approval.ApprovalInstance;
+import com.company.assetfixed.approval.ApprovalInstanceRepository;
+import com.company.assetfixed.approval.ApprovalService;
+import com.company.assetfixed.approval.ApprovalTaskRepository;
 import com.company.assetfixed.attachment.AttachmentRepository;
 import com.company.assetfixed.audit.AuditAction;
 import com.company.assetfixed.common.PageResponse;
@@ -41,7 +45,9 @@ public class AssetServiceImpl implements AssetService {
   private final AssetCodeGenerator codeGenerator;
   private final AttachmentRepository attachmentRepository;
   private final DataScopeService dataScopeService;
-  private final com.company.assetfixed.approval.ApprovalService approvalService;
+  private final ApprovalService approvalService;
+  private final ApprovalInstanceRepository approvalInstanceRepository;
+  private final ApprovalTaskRepository approvalTaskRepository;
 
   public AssetServiceImpl(
     AssetRepository assetRepository,
@@ -52,7 +58,9 @@ public class AssetServiceImpl implements AssetService {
     AssetCodeGenerator codeGenerator,
     AttachmentRepository attachmentRepository,
     DataScopeService dataScopeService,
-    com.company.assetfixed.approval.ApprovalService approvalService
+    ApprovalService approvalService,
+    ApprovalInstanceRepository approvalInstanceRepository,
+    ApprovalTaskRepository approvalTaskRepository
   ) {
     this.assetRepository = assetRepository;
     this.computerDetailRepository = computerDetailRepository;
@@ -63,6 +71,8 @@ public class AssetServiceImpl implements AssetService {
     this.attachmentRepository = attachmentRepository;
     this.dataScopeService = dataScopeService;
     this.approvalService = approvalService;
+    this.approvalInstanceRepository = approvalInstanceRepository;
+    this.approvalTaskRepository = approvalTaskRepository;
   }
 
   @Override
@@ -254,6 +264,12 @@ public class AssetServiceImpl implements AssetService {
   public void deleteAsset(Long id) {
     Asset asset = assetRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("资产不存在"));
     assertAccessible(asset);
+    List<ApprovalInstance> approvals = approvalInstanceRepository.findByBusinessTypeAndBusinessId("ASSET_EVENT", id);
+    if (!approvals.isEmpty()) {
+      List<Long> approvalIds = approvals.stream().map(ApprovalInstance::getId).toList();
+      approvalTaskRepository.deleteByApprovalInstanceIdIn(approvalIds);
+      approvalInstanceRepository.deleteAll(approvals);
+    }
     computerDetailRepository.deleteByAssetId(id);
     physicalDetailRepository.deleteByAssetId(id);
     attachmentRepository.findByAssetId(id).forEach(attachmentRepository::delete);

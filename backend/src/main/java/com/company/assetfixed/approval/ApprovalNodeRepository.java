@@ -10,4 +10,6 @@ public interface ApprovalNodeRepository extends JpaRepository<ApprovalNode, Long
   Optional<ApprovalNode> findFirstByTemplateIdOrderByNodeOrder(Long templateId);
 
   Optional<ApprovalNode> findFirstByTemplateIdAndNodeOrderGreaterThanOrderByNodeOrder(Long templateId, Integer nodeOrder);
+
+  boolean existsByRoleCode(String roleCode);
 }

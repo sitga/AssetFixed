@@ -13,4 +13,6 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
   List<Long> findUserIdsByRoleId(@Param("roleId") Long roleId);
 
   void deleteByUserId(Long userId);
+
+  void deleteByRoleId(Long roleId);
 }

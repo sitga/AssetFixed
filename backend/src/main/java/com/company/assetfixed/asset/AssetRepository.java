@@ -6,4 +6,6 @@ import java.util.Optional;
 
 public interface AssetRepository extends JpaRepository<Asset, Long>, JpaSpecificationExecutor<Asset> {
   Optional<Asset> findByAssetCode(String assetCode);
+
+  boolean existsByDepartmentId(Long departmentId);
 }

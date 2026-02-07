@@ -131,7 +131,7 @@ public class ApprovalController {
   }
 
   @PostMapping("/action")
-  @PreAuthorize("hasAuthority('admin:all')")
+  @PreAuthorize("hasAuthority('approval:write') or hasAuthority('admin:all')")
   @Operation(summary = "处理审批动作（同意/拒绝）")
   public ApiResponse<Void> handleAction(@Valid @RequestBody ApproveActionRequest request) {
     approvalService.handleApprovalAction(request);
@@ -139,7 +139,7 @@ public class ApprovalController {
   }
 
   @GetMapping
-  @PreAuthorize("hasAuthority('approval:read') or hasAuthority('admin:all')")
+  @PreAuthorize("hasAuthority('approval:read') or hasAuthority('approval:submit') or hasAuthority('admin:all')")
   @Operation(summary = "分页查询审批实例")
   public ApiResponse<PageResponse<ApprovalInstance>> listApprovals(
     @RequestParam(name = "businessType", required = false) String businessType,
@@ -163,7 +163,7 @@ public class ApprovalController {
   }
 
   @GetMapping("/tasks")
-  @PreAuthorize("hasAuthority('approval:read') or hasAuthority('admin:all')")
+  @PreAuthorize("hasAuthority('approval:read') or hasAuthority('approval:write') or hasAuthority('admin:all')")
   @Operation(summary = "分页查询审批任务")
   public ApiResponse<PageResponse<ApprovalTask>> listTasks(
     @RequestParam(name = "approverId", required = false) Long approverId,

@@ -49,3 +49,4 @@ springdoc:
     url: ../api-docs
     disable-swagger-default-url: true
     display-request-duration: true
+    custom-css-url: swagger-custom.css

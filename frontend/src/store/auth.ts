@@ -5,6 +5,7 @@ type JwtPayload = {
   uid?: number;
   dept?: number;
   perms?: string[];
+  exp?: number;
 };
 
 const parseJwt = (token: string): JwtPayload => {
@@ -55,6 +56,12 @@ export const useAuthStore = defineStore("auth", {
       this.departmentId = 0;
       this.permissions = [];
       localStorage.removeItem("asset_token");
+    },
+    isTokenExpired() {
+      if (!this.token) return true;
+      const payload = parseJwt(this.token);
+      if (!payload.exp) return false;
+      return Date.now() / 1000 >= payload.exp;
     },
     hasPermission(code: string) {
       return this.permissions.includes("admin:all") || this.permissions.includes(code);

@@ -16,22 +16,23 @@ const routes = [
   { path: "/", redirect: "/dashboard" },
   { path: "/dashboard", component: Dashboard, meta: { anyPerm: ["asset:read"] } },
   { path: "/assets", component: AssetList, meta: { anyPerm: ["asset:read"] } },
-  { path: "/approvals", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/acceptance", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/assign", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/return", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/change", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/transfer", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/deactivate", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/repair", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/scrap", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/inventory", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
-  { path: "/approvals/templates", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:write"] } },
+  { path: "/approvals", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/acceptance", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/assign", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/return", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/change", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/transfer", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/deactivate", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/repair", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/scrap", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/inventory", component: ApprovalList, meta: { anyPerm: ["approval:read", "approval:submit", "approval:write"] } },
+  { path: "/approvals/templates", component: ApprovalList, meta: { anyPerm: ["admin:all"] } },
   { path: "/depreciation", component: DepreciationList, meta: { anyPerm: ["depreciation:read"] } },
   { path: "/audit", component: AuditLogList, meta: { anyPerm: ["audit:read"] } },
   { path: "/org/departments", component: DepartmentManagement, meta: { anyPerm: ["org:manage"] } },
   { path: "/org/roles", component: RoleManagement, meta: { anyPerm: ["org:manage"] } },
-  { path: "/org/users", component: UserManagement, meta: { anyPerm: ["org:manage"] } }
+  { path: "/org/users", component: UserManagement, meta: { anyPerm: ["org:manage"] } },
+  { path: "/:pathMatch(.*)*", redirect: "/login" }
 ];
 
 const router = createRouter({
@@ -41,6 +42,12 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore(pinia);
+  if (auth.token && auth.isTokenExpired()) {
+    auth.clear();
+  }
+  if (to.path === "/login" && auth.token) {
+    return "/dashboard";
+  }
   if (to.path !== "/login" && !auth.token) {
     return "/login";
   }

@@ -6,7 +6,10 @@
         <div class="page-sub">管理员维护角色与权限分配</div>
       </div>
       <div class="page-actions">
-        <el-button type="primary" :disabled="!canManage" @click="openRoleForm()">新增角色</el-button>
+        <el-button type="primary" :disabled="!canManage" @click="openRoleForm()">
+          <el-icon><Plus /></el-icon>
+          <span>新增角色</span>
+        </el-button>
       </div>
     </div>
 
@@ -21,11 +24,18 @@
           </el-table-column>
           <el-table-column label="操作" width="220">
             <template #default="scope">
-            <el-button size="small" :disabled="!canManage" @click.stop="openRoleForm(scope.row)">编辑</el-button>
-            <el-button size="small" type="primary" :disabled="!canManage" @click.stop="openPermission(scope.row)">
-              配置权限
+            <el-button size="small" :disabled="!canManage" @click.stop="openRoleForm(scope.row)">
+              <el-icon><Edit /></el-icon>
+              <span>编辑</span>
             </el-button>
-            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="removeRole(scope.row)">删除</el-button>
+            <el-button size="small" type="primary" :disabled="!canManage" @click.stop="openPermission(scope.row)">
+              <el-icon><Setting /></el-icon>
+              <span>配置权限</span>
+            </el-button>
+            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="removeRole(scope.row)">
+              <el-icon><Delete /></el-icon>
+              <span>删除</span>
+            </el-button>
           </template>
         </el-table-column>
         </el-table>
@@ -65,8 +75,14 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="roleFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveRole">保存</el-button>
+        <el-button @click="roleFormVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="saveRole">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
 
@@ -87,8 +103,14 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="permissionVisible = false">取消</el-button>
-        <el-button type="primary" @click="savePermissions">保存权限</el-button>
+        <el-button @click="permissionVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="savePermissions">
+          <el-icon><Check /></el-icon>
+          <span>保存权限</span>
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -102,6 +124,7 @@ import { orgApi, type Role } from "../api/org";
 import { useOrgStore } from "../store/org";
 import { useAuthStore } from "../store/auth";
 import { permissionGroups, permissionOptions } from "../constants/permissions";
+import { Check, Close, Delete, Edit, Plus, Setting } from "@element-plus/icons-vue";
 
 const orgStore = useOrgStore();
 const auth = useAuthStore();

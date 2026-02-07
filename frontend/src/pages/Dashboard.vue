@@ -5,7 +5,10 @@
         <div class="dashboard-title">资产总览</div>
         <div class="dashboard-sub">实时统计当前部门可见资产数据</div>
       </div>
-      <el-button size="small" @click="refresh" :loading="loading">刷新数据</el-button>
+      <el-button size="small" @click="refresh" :loading="loading">
+        <el-icon><Refresh /></el-icon>
+        <span>刷新数据</span>
+      </el-button>
     </div>
 
     <div class="kpi-grid">
@@ -49,18 +52,18 @@
             <span v-for="tick in yAxisTicks" :key="tick">{{ tick }}</span>
           </div>
           <div class="chart-area">
-            <svg class="timeline-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
-              <path class="timeline-grid" d="M0 2 H100 M0 20 H100 M0 38 H100" />
-              <polyline class="timeline-line" :points="dailyLinePoints" />
-              <circle
-                v-for="(point, index) in dailyPointCoords"
+            <div class="chart-canvas">
+              <svg class="timeline-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <path class="timeline-grid" d="M0 2 H100 M0 20 H100 M0 38 H100" />
+                <polyline class="timeline-line" :points="dailyLinePoints" />
+              </svg>
+              <span
+                v-for="(point, index) in dailyDotPoints"
                 :key="index"
                 class="timeline-dot"
-                :cx="point.x"
-                :cy="point.y"
-                r="0.3"
-              />
-            </svg>
+                :style="{ left: point.left, top: point.top }"
+              ></span>
+            </div>
             <div class="x-axis">
               <span v-for="(item, index) in dailyStats" :key="item.date">{{ formatAxisLabel(item.date, index) }}</span>
             </div>
@@ -87,6 +90,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { dashboardApi, type DashboardSummary } from "../api/dashboard";
 import { assetCategoryGroups, assetCategories } from "../constants/assetCategories";
+import { Refresh } from "@element-plus/icons-vue";
 
 const DAILY_WINDOW_DAYS = 30;
 const loading = ref(false);
@@ -175,6 +179,50 @@ const dailyLinePoints = computed(() =>
   dailyPointCoords.value.map((point) => `${point.x},${point.y}`).join(" ")
 );
 
+const dailyTurningPoints = computed(() => {
+  const points = dailyPointCoords.value;
+  const counts = dailyStats.value.map((item) => item.count);
+  if (points.length < 2) return [];
+  if (!counts.some((count) => count > 0)) return [];
+  const result: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < points.length; i += 1) {
+    if (i === 0) {
+      if (counts[i] !== counts[i + 1]) {
+        result.push(points[i]);
+      }
+      continue;
+    }
+    if (i === points.length - 1) {
+      if (counts[i] !== counts[i - 1]) {
+        result.push(points[i]);
+      }
+      continue;
+    }
+    const prev = counts[i - 1];
+    const curr = counts[i];
+    const next = counts[i + 1];
+    const slope1 = curr - prev;
+    const slope2 = next - curr;
+    if (slope1 === 0 && slope2 === 0) {
+      continue;
+    }
+    if ((slope1 === 0 && slope2 !== 0)
+      || (slope1 !== 0 && slope2 === 0)
+      || (slope1 > 0 && slope2 < 0)
+      || (slope1 < 0 && slope2 > 0)) {
+      result.push(points[i]);
+    }
+  }
+  return result;
+});
+
+const dailyDotPoints = computed(() =>
+  dailyTurningPoints.value.map((point) => ({
+    left: `${point.x}%`,
+    top: `${(point.y / chartHeight) * 100}%`
+  }))
+);
+
 const formatAxisLabel = (date: string, index: number) => {
   const span = dailyStats.value.length;
   if (span > 20) {
@@ -249,9 +297,8 @@ onMounted(refresh);
 .kpi-card {
   padding: 16px;
   border-radius: 16px;
-  background: #f9fbfc;
-  border: 1px solid #e4edf3;
-  box-shadow: inset 0 1px 0 #ffffff;
+  background: #ffffff;
+  border: 1px solid #dbe7f3;
 }
 
 .kpi-label {
@@ -304,8 +351,8 @@ onMounted(refresh);
 .group-card {
   padding: 12px 14px;
   border-radius: 14px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border: 1px solid #dbe7f3;
 }
 
 .group-label {
@@ -323,14 +370,14 @@ onMounted(refresh);
 .group-track {
   margin-top: 10px;
   height: 6px;
-  background: #e2e8f0;
+  background: #e1ebf4;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .group-fill {
   height: 100%;
-  background: linear-gradient(90deg, #0ea5e9, #22c55e);
+  background: #2f80ed;
 }
 
 .bar-list {
@@ -352,18 +399,18 @@ onMounted(refresh);
 
 .bar-track {
   height: 8px;
-  background: #eef2f7;
+  background: #e1ebf4;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  background: #3b82f6;
 }
 
 .bar-fill.status {
-  background: linear-gradient(90deg, #f97316, #fb923c);
+  background: #f97316;
 }
 
 .bar-value {
@@ -395,6 +442,12 @@ onMounted(refresh);
   gap: 8px;
 }
 
+.chart-canvas {
+  position: relative;
+  width: 100%;
+  height: 160px;
+}
+
 .timeline-svg {
   width: 100%;
   height: 160px;
@@ -417,10 +470,12 @@ onMounted(refresh);
 
 
 .timeline-dot {
-  fill: #ffffff;
-  stroke: #0ea5e9;
-  stroke-width: 0.24;
-  vector-effect: non-scaling-stroke;
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  transform: translate(-50%, -50%);
 }
 
 .x-axis {
@@ -439,21 +494,21 @@ onMounted(refresh);
 }
 
 .category-item {
-  background: #fdf6e8;
+  background: #ffffff;
   border-radius: 12px;
   padding: 12px;
-  border: 1px solid #f3e1c1;
+  border: 1px solid #dbe7f3;
 }
 
 .category-name {
   font-size: 13px;
-  color: #6b5b3e;
+  color: #4b5d6a;
 }
 
 .category-count {
   font-size: 20px;
   font-weight: 700;
-  color: #9c6a00;
+  color: #2f3a43;
   margin-top: 6px;
 }
 

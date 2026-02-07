@@ -1,5 +1,9 @@
 package com.company.assetfixed.org;
 
+import com.company.assetfixed.approval.ApprovalNodeRepository;
+import com.company.assetfixed.approval.ApprovalTask;
+import com.company.assetfixed.approval.ApprovalTaskRepository;
+import com.company.assetfixed.asset.AssetRepository;
 import com.company.assetfixed.common.PageResponse;
 import com.company.assetfixed.audit.AuditAction;
 import com.company.assetfixed.org.dto.DepartmentCreateRequest;
@@ -18,24 +22,33 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrgServiceImpl implements OrgService {
   private final DepartmentRepository departmentRepository;
   private final UserAccountRepository userAccountRepository;
+  private final AssetRepository assetRepository;
   private final RoleRepository roleRepository;
   private final UserRoleRepository userRoleRepository;
   private final RolePermissionRepository rolePermissionRepository;
+  private final ApprovalNodeRepository approvalNodeRepository;
+  private final ApprovalTaskRepository approvalTaskRepository;
   private final PasswordEncoder passwordEncoder;
 
   public OrgServiceImpl(
     DepartmentRepository departmentRepository,
     UserAccountRepository userAccountRepository,
+    AssetRepository assetRepository,
     RoleRepository roleRepository,
     UserRoleRepository userRoleRepository,
     RolePermissionRepository rolePermissionRepository,
+    ApprovalNodeRepository approvalNodeRepository,
+    ApprovalTaskRepository approvalTaskRepository,
     PasswordEncoder passwordEncoder
   ) {
     this.departmentRepository = departmentRepository;
     this.userAccountRepository = userAccountRepository;
+    this.assetRepository = assetRepository;
     this.roleRepository = roleRepository;
     this.userRoleRepository = userRoleRepository;
     this.rolePermissionRepository = rolePermissionRepository;
+    this.approvalNodeRepository = approvalNodeRepository;
+    this.approvalTaskRepository = approvalTaskRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
@@ -97,6 +110,12 @@ public class OrgServiceImpl implements OrgService {
     if (!children.isEmpty()) {
       throw new IllegalArgumentException("部门存在下级节点");
     }
+    if (userAccountRepository.existsByDepartmentId(id)) {
+      throw new IllegalArgumentException("部门下存在用户，无法删除");
+    }
+    if (assetRepository.existsByDepartmentId(id)) {
+      throw new IllegalArgumentException("部门下存在资产，无法删除");
+    }
     departmentRepository.deleteById(id);
   }
 
@@ -154,6 +173,9 @@ public class OrgServiceImpl implements OrgService {
   @AuditAction(action = "USER_DEACTIVATE", resourceType = "USER")
   public void deactivateUser(Long id) {
     UserAccount user = getUser(id);
+    if (approvalTaskRepository.existsByApproverIdAndStatus(id, ApprovalTask.Status.PENDING)) {
+      throw new IllegalArgumentException("用户存在待处理审批任务，无法停用");
+    }
     user.setActive(false);
     userAccountRepository.save(user);
   }
@@ -194,6 +216,11 @@ public class OrgServiceImpl implements OrgService {
   @Transactional
   @AuditAction(action = "ROLE_DELETE", resourceType = "ROLE")
   public void deleteRole(Long id) {
+    Role role = getRole(id);
+    if (approvalNodeRepository.existsByRoleCode(role.getCode())) {
+      throw new IllegalArgumentException("审批节点仍在使用该角色，无法删除");
+    }
+    userRoleRepository.deleteByRoleId(id);
     rolePermissionRepository.deleteByRoleId(id);
     roleRepository.deleteById(id);
   }

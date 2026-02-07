@@ -6,7 +6,10 @@
         <div class="page-sub">统一管理资产折旧政策与折旧记录</div>
       </div>
       <div class="page-actions">
-        <el-button type="primary" @click="openPolicyForm()">新建政策</el-button>
+        <el-button type="primary" @click="openPolicyForm()">
+          <el-icon><Plus /></el-icon>
+          <span>新建政策</span>
+        </el-button>
       </div>
     </div>
 
@@ -25,8 +28,14 @@
           </el-table-column>
           <el-table-column label="操作" width="180">
             <template #default="scope">
-              <el-button size="small" @click="openPolicyForm(scope.row)">编辑</el-button>
-              <el-button size="small" type="danger" @click="removePolicy(scope.row)">删除</el-button>
+              <el-button size="small" @click="openPolicyForm(scope.row)">
+                <el-icon><Edit /></el-icon>
+                <span>编辑</span>
+              </el-button>
+              <el-button size="small" type="danger" @click="removePolicy(scope.row)">
+                <el-icon><Delete /></el-icon>
+                <span>删除</span>
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -36,7 +45,10 @@
         <div class="panel-title">折旧计算</div>
         <div class="asset-select">
           <el-input v-model="assetLabel" readonly placeholder="请选择资产" />
-          <el-button @click="openAssetSearch">查询资产</el-button>
+          <el-button @click="openAssetSearch">
+            <el-icon><Search /></el-icon>
+            <span>查询资产</span>
+          </el-button>
         </div>
 
         <div v-if="selectedAsset" class="asset-summary">
@@ -72,7 +84,10 @@
               <el-date-picker v-model="calcForm.asOfDate" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
           </el-form>
-          <el-button type="primary" :disabled="!selectedAsset" @click="calculate">生成折旧记录</el-button>
+          <el-button type="primary" :disabled="!selectedAsset" @click="calculate">
+            <el-icon><TrendCharts /></el-icon>
+            <span>生成折旧记录</span>
+          </el-button>
         </div>
 
         <div class="record-block">
@@ -110,15 +125,24 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="policyFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="savePolicy">保存</el-button>
+        <el-button @click="policyFormVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="savePolicy">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="assetSearchVisible" width="min(880px, 94vw)" title="资产查询">
       <div class="search-bar">
         <el-input v-model="assetKeyword" placeholder="输入资产编号或设备编号进行查询" @keyup.enter="searchAssets" />
-        <el-button type="primary" @click="searchAssets">查询</el-button>
+        <el-button type="primary" @click="searchAssets">
+          <el-icon><Search /></el-icon>
+          <span>查询</span>
+        </el-button>
       </div>
       <el-table :data="assetResults" size="small" height="360">
         <el-table-column prop="assetCode" label="资产编号" width="140" />
@@ -129,7 +153,10 @@
         <el-table-column prop="usePersonName" label="使用人" width="120" />
         <el-table-column label="操作" width="120">
           <template #default="scope">
-            <el-button size="small" type="primary" @click="selectAsset(scope.row)">选择</el-button>
+            <el-button size="small" type="primary" @click="selectAsset(scope.row)">
+              <el-icon><Check /></el-icon>
+              <span>选择</span>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -142,6 +169,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { depreciationApi, type DepreciationPolicy, type DepreciationRecord } from "../api/depreciation";
 import { assetApi, type AssetDetail, type AssetListItem } from "../api/asset";
+import { Check, Close, Delete, Edit, Plus, Search, TrendCharts } from "@element-plus/icons-vue";
 
 const policies = ref<DepreciationPolicy[]>([]);
 const records = ref<DepreciationRecord[]>([]);

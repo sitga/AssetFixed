@@ -6,9 +6,18 @@
         <div class="page-sub">{{ pageSubTitle }}</div>
       </div>
       <div class="page-actions">
-        <el-button v-if="!isTemplateRoute && canSubmitApproval" @click="openCreate">新建审批</el-button>
-        <el-button v-if="isTemplateRoute && canTemplateManage" @click="openTemplateForm()">新增模板</el-button>
-        <el-button @click="load">刷新</el-button>
+        <el-button v-if="!isTemplateRoute && canSubmitApproval" @click="openCreate">
+          <el-icon><Plus /></el-icon>
+          <span>新建审批</span>
+        </el-button>
+        <el-button v-if="isTemplateRoute && canTemplateManage" @click="openTemplateForm()">
+          <el-icon><Plus /></el-icon>
+          <span>新增模板</span>
+        </el-button>
+        <el-button @click="load">
+          <el-icon><Refresh /></el-icon>
+          <span>刷新</span>
+        </el-button>
       </div>
     </div>
 
@@ -37,8 +46,14 @@
           </el-table-column>
           <el-table-column label="操作" width="180">
             <template #default="scope">
-              <el-button size="small" type="success" @click="approve(scope.row, true)">同意</el-button>
-              <el-button size="small" type="danger" @click="approve(scope.row, false)">拒绝</el-button>
+              <el-button size="small" type="success" @click="approve(scope.row, true)">
+                <el-icon><CircleCheck /></el-icon>
+                <span>同意</span>
+              </el-button>
+              <el-button size="small" type="danger" @click="approve(scope.row, false)">
+                <el-icon><CircleClose /></el-icon>
+                <span>拒绝</span>
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -55,7 +70,10 @@
         <el-form-item label="资产">
           <div class="asset-picker">
             <el-input v-model="assetPickerLabel" readonly placeholder="请选择资产" />
-            <el-button @click="openAssetSearch">查询</el-button>
+            <el-button @click="openAssetSearch">
+              <el-icon><Search /></el-icon>
+              <span>查询</span>
+            </el-button>
           </div>
         </el-form-item>
         <el-form-item v-if="showFromDepartment" :label="fromDepartmentLabel">
@@ -212,8 +230,14 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submit">提交审批</el-button>
+        <el-button @click="formVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" :loading="submitting" @click="submit">
+          <el-icon><Check /></el-icon>
+          <span>提交审批</span>
+        </el-button>
       </template>
     </el-dialog>
 
@@ -222,7 +246,10 @@
         <div class="template-panel">
           <div class="panel-title">模板列表</div>
           <div class="panel-actions">
-            <el-button size="small" @click="openTemplateForm()">新增模板</el-button>
+            <el-button size="small" @click="openTemplateForm()">
+              <el-icon><Plus /></el-icon>
+              <span>新增模板</span>
+            </el-button>
           </div>
           <el-table :data="templates" size="small" height="380" @row-click="selectTemplate">
             <el-table-column prop="id" label="编号" width="60" />
@@ -235,9 +262,18 @@
             </el-table-column>
             <el-table-column label="操作" width="180">
               <template #default="scope">
-                <el-button size="small" @click.stop="openTemplateForm(scope.row)">编辑</el-button>
-                <el-button size="small" type="success" @click.stop="activateTemplate(scope.row)">启用</el-button>
-                <el-button size="small" type="danger" @click.stop="removeTemplate(scope.row)">删除</el-button>
+                <el-button size="small" @click.stop="openTemplateForm(scope.row)">
+                  <el-icon><Edit /></el-icon>
+                  <span>编辑</span>
+                </el-button>
+                <el-button size="small" type="success" @click.stop="activateTemplate(scope.row)">
+                  <el-icon><Check /></el-icon>
+                  <span>启用</span>
+                </el-button>
+                <el-button size="small" type="danger" @click.stop="removeTemplate(scope.row)">
+                  <el-icon><Delete /></el-icon>
+                  <span>删除</span>
+                </el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -246,7 +282,8 @@
           <div class="panel-title">审批节点</div>
           <div class="panel-actions">
             <el-button size="small" type="primary" :disabled="!selectedTemplate" @click="openNodeForm()">
-              新增节点
+              <el-icon><Plus /></el-icon>
+              <span>新增节点</span>
             </el-button>
           </div>
           <el-table :data="nodes" size="small" height="380">
@@ -263,8 +300,14 @@
             </el-table-column>
             <el-table-column label="操作" width="160">
               <template #default="scope">
-                <el-button size="small" @click="openNodeForm(scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="removeNode(scope.row)">删除</el-button>
+                <el-button size="small" @click="openNodeForm(scope.row)">
+                  <el-icon><Edit /></el-icon>
+                  <span>编辑</span>
+                </el-button>
+                <el-button size="small" type="danger" @click="removeNode(scope.row)">
+                  <el-icon><Delete /></el-icon>
+                  <span>删除</span>
+                </el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -283,7 +326,10 @@
           style="width: 320px"
           @keyup.enter="searchAssets"
         />
-        <el-button type="primary" @click="searchAssets" :loading="assetSearching">查询</el-button>
+        <el-button type="primary" @click="searchAssets" :loading="assetSearching">
+          <el-icon><Search /></el-icon>
+          <span>查询</span>
+        </el-button>
       </div>
       <el-table :data="assetResults" size="small" height="360">
         <el-table-column prop="assetCode" label="资产编号" width="140" />
@@ -304,7 +350,10 @@
         </el-table-column>
         <el-table-column label="操作" width="120">
           <template #default="scope">
-            <el-button size="small" type="primary" @click="selectAsset(scope.row)">选择</el-button>
+            <el-button size="small" type="primary" @click="selectAsset(scope.row)">
+              <el-icon><Check /></el-icon>
+              <span>选择</span>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -325,8 +374,14 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="templateFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveTemplate">保存</el-button>
+        <el-button @click="templateFormVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="saveTemplate">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
 
@@ -359,8 +414,14 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="nodeFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveNode">保存</el-button>
+        <el-button @click="nodeFormVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="saveNode">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -371,6 +432,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { ElMessage } from "element-plus";
 import { useRoute } from "vue-router";
+import { Check, CircleCheck, CircleClose, Close, Delete, Edit, Plus, Refresh, Search } from "@element-plus/icons-vue";
 import {
   approvalApi,
   type ApprovalInstance,
@@ -389,7 +451,7 @@ import { useAuthStore } from "../store/auth";
 const route = useRoute();
 const auth = useAuthStore();
 const canSubmitApproval = computed(() => auth.hasAny(["approval:submit", "approval:write"]));
-const canProcessApproval = computed(() => auth.hasPermission("admin:all"));
+const canProcessApproval = computed(() => auth.hasAny(["approval:write", "admin:all"]));
 const canTemplateManage = computed(() => auth.hasPermission("admin:all"));
 const defaultEventType = ref("CHANGE");
 const items = ref<ApprovalInstance[]>([]);

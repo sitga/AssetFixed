@@ -139,8 +139,15 @@ public class ApprovalServiceImpl implements ApprovalService {
   public void handleApprovalAction(ApproveActionRequest request) {
     ApprovalTask task = taskRepository.findById(request.taskId())
       .orElseThrow(() -> new IllegalArgumentException("审批任务不存在"));
+    Long currentUserId = SecurityUtils.currentUserId();
+    if (task.getApproverId() != null
+      && currentUserId != null
+      && !task.getApproverId().equals(currentUserId)
+      && !SecurityUtils.hasPermission("admin:all")) {
+      throw new IllegalArgumentException("当前账号无权处理该任务");
+    }
     if (task.getApproverId() == null) {
-      task.setApproverId(SecurityUtils.currentUserId());
+      task.setApproverId(currentUserId);
     }
     task.setStatus(request.approved() ? ApprovalTask.Status.APPROVED : ApprovalTask.Status.REJECTED);
     task.setComment(request.comment());

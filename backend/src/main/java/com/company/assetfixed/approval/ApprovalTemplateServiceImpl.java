@@ -12,13 +12,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class ApprovalTemplateServiceImpl implements ApprovalTemplateService {
   private final ApprovalTemplateRepository templateRepository;
   private final ApprovalNodeRepository nodeRepository;
+  private final ApprovalInstanceRepository instanceRepository;
 
   public ApprovalTemplateServiceImpl(
     ApprovalTemplateRepository templateRepository,
-    ApprovalNodeRepository nodeRepository
+    ApprovalNodeRepository nodeRepository,
+    ApprovalInstanceRepository instanceRepository
   ) {
     this.templateRepository = templateRepository;
     this.nodeRepository = nodeRepository;
+    this.instanceRepository = instanceRepository;
   }
 
   @Override
@@ -73,6 +76,9 @@ public class ApprovalTemplateServiceImpl implements ApprovalTemplateService {
   @Override
   @Transactional
   public void deleteTemplate(Long id) {
+    if (instanceRepository.existsByTemplateIdAndStatus(id, ApprovalInstance.Status.PENDING)) {
+      throw new IllegalArgumentException("该模板存在待处理审批，无法删除");
+    }
     nodeRepository.findByTemplateIdOrderByNodeOrder(id).forEach(nodeRepository::delete);
     templateRepository.deleteById(id);
   }
@@ -110,6 +116,9 @@ public class ApprovalTemplateServiceImpl implements ApprovalTemplateService {
       .orElseThrow(() -> new IllegalArgumentException("节点不存在"));
     if (!node.getTemplateId().equals(templateId)) {
       throw new IllegalArgumentException("节点不属于该模板");
+    }
+    if (instanceRepository.existsByTemplateIdAndStatus(templateId, ApprovalInstance.Status.PENDING)) {
+      throw new IllegalArgumentException("模板存在待处理审批，无法调整节点");
     }
     nodeRepository.delete(node);
   }

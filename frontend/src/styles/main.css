@@ -2,10 +2,10 @@
   font-family: "IBM Plex Sans", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
     "Source Han Sans SC", sans-serif;
   color: #123047;
-  background-color: #f2f8ff;
+  background-color: #eef5fb;
   --surface: #ffffff;
-  --line: #d7e8f8;
-  --shadow: 0 14px 40px rgba(15, 52, 86, 0.08);
+  --line: #d3e2f0;
+  --shadow: none;
 }
 
 * {
@@ -14,10 +14,7 @@
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at 8% 6%, rgba(214, 236, 255, 0.9), transparent 55%),
-    radial-gradient(circle at 94% 2%, rgba(186, 224, 255, 0.6), transparent 48%),
-    linear-gradient(180deg, #f4faff 0%, #eef5fc 52%, #edf3fb 100%);
+  background: #eef5fb;
 }
 
 .app-shell {
@@ -32,10 +29,10 @@ body {
   bottom: 0;
   width: 214px;
   z-index: 35;
-  background: linear-gradient(180deg, #dff0ff 0%, #cee7ff 60%, #c7e1ff 100%);
-  color: #123047;
+  background: #3a79b9;
+  color: #eaf2fb;
   padding: 12px 10px;
-  border-right: 1px solid #b8d8f4;
+  border-right: 1px solid #2f6ca9;
   transform: translateX(0);
   transition: transform 0.2s ease;
 }
@@ -53,22 +50,30 @@ body {
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #3b82f6, #0284c7);
-  box-shadow: 0 5px 12px rgba(2, 132, 199, 0.26);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.brand-mark.has-logo {
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .brand-title {
   font-size: 13px;
   font-weight: 700;
-  color: #0f2a40;
+  color: #f2f7fb;
 }
 
 .brand-sub {
   font-size: 10px;
-  color: #35566f;
+  color: rgba(232, 242, 250, 0.78);
 }
 
 .nav {
@@ -82,7 +87,7 @@ body {
 
 .nav .el-menu-item,
 .nav .el-sub-menu__title {
-  color: #173d58;
+  color: #edf4fb;
   font-size: 12px;
   height: 33px;
   line-height: 33px;
@@ -95,22 +100,22 @@ body {
 
 .nav .el-menu-item:hover,
 .nav .el-sub-menu__title:hover {
-  color: #0b2d46;
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(111, 164, 207, 0.4);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .nav .el-menu-item.is-active {
-  color: #0b4f78;
-  background: rgba(168, 219, 255, 0.45);
-  border-color: rgba(57, 137, 194, 0.42);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .nav .el-menu-item .el-icon,
 .nav .el-sub-menu__title .el-icon {
   margin-right: 8px;
   font-size: 14px;
-  color: #1e5577;
+  color: #e7f1fb;
 }
 
 .nav .el-sub-menu .el-menu {
@@ -118,7 +123,7 @@ body {
 }
 
 .nav .el-sub-menu .el-menu-item {
-  color: #184561;
+  color: #eaf2fb;
   background: transparent;
   height: 30px;
   line-height: 30px;
@@ -130,19 +135,19 @@ body {
 }
 
 .nav .el-sub-menu .el-menu-item:hover {
-  color: #0b2d46;
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(111, 164, 207, 0.36);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .nav .el-sub-menu .el-menu-item.is-active {
-  color: #0c4a6e;
-  background: rgba(168, 219, 255, 0.42);
-  border: 1px solid rgba(59, 130, 246, 0.28);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .nav .el-sub-menu__title .el-sub-menu__icon-arrow {
-  color: #1c4a67;
+  color: rgba(234, 242, 251, 0.9);
 }
 
 .content {
@@ -203,7 +208,11 @@ body {
   border-radius: 12px;
   padding: 16px;
   border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  box-shadow: none;
+}
+
+.el-icon svg {
+  display: block;
 }
 
 @media (max-width: 1080px) {

@@ -2,6 +2,10 @@
   <div class="asset-page">
     <div class="toolbar">
       <div class="toolbar-left">
+        <el-button type="success" @click="openCreate">
+          <el-icon><Plus /></el-icon>
+          <span>新增资产</span>
+        </el-button>
         <el-input v-model="filters.keyword" placeholder="搜索资产" style="width: 220px" />
         <el-select
           v-model="filters.category"
@@ -22,15 +26,26 @@
           <el-option label="报废" value="SCRAPPED" />
           <el-option label="处置" value="DISPOSED" />
         </el-select>
-        <el-button type="primary" @click="load">搜索</el-button>
+        <el-button type="primary" @click="load">
+          <el-icon><Search /></el-icon>
+          <span>搜索</span>
+        </el-button>
       </div>
       <div class="toolbar-right">
         <el-upload class="upload" action="" :show-file-list="false" :http-request="handleImport">
-          <el-button>导入表格</el-button>
+          <el-button>
+            <el-icon><Upload /></el-icon>
+            <span>导入表格</span>
+          </el-button>
         </el-upload>
-        <el-button @click="downloadTemplate">下载模板</el-button>
-        <el-button @click="exportExcel">导出表格</el-button>
-        <el-button type="success" @click="openCreate">新增资产</el-button>
+        <el-button @click="downloadTemplate">
+          <el-icon><Download /></el-icon>
+          <span>下载模板</span>
+        </el-button>
+        <el-button @click="exportExcel">
+          <el-icon><Download /></el-icon>
+          <span>导出表格</span>
+        </el-button>
       </div>
     </div>
 
@@ -62,8 +77,14 @@
       </el-table-column>
       <el-table-column label="操作" width="160">
         <template #default="scope">
-          <el-button size="small" @click.stop="openEdit(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" @click.stop="remove(scope.row)">删除</el-button>
+          <el-button size="small" @click.stop="openEdit(scope.row)">
+            <el-icon><Edit /></el-icon>
+            <span>编辑</span>
+          </el-button>
+          <el-button size="small" type="danger" @click.stop="remove(scope.row)">
+            <el-icon><Delete /></el-icon>
+            <span>删除</span>
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -178,7 +199,10 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
+        <el-button @click="detailVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>关闭</span>
+        </el-button>
       </template>
     </el-dialog>
 
@@ -298,8 +322,14 @@
         </div>
       </el-form>
       <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" @click="save">保存</el-button>
+        <el-button @click="formVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="save">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -312,6 +342,7 @@ import { ElMessage } from "element-plus";
 import { assetApi, type AssetListItem, type AssetDetail } from "../api/asset";
 import { assetCategoryGroups } from "../constants/assetCategories";
 import { useOrgStore } from "../store/org";
+import { Check, Close, Delete, Download, Edit, Plus, Search, Upload } from "@element-plus/icons-vue";
 
 const filters = reactive({
   keyword: "",

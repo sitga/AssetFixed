@@ -6,7 +6,10 @@
         <div class="page-sub">维护部门层级，供用户与资产使用</div>
       </div>
       <div class="page-actions">
-        <el-button type="primary" :disabled="!canManage" @click="openForm()">新增部门</el-button>
+        <el-button type="primary" :disabled="!canManage" @click="openForm()">
+          <el-icon><Plus /></el-icon>
+          <span>新增部门</span>
+        </el-button>
       </div>
     </div>
 
@@ -23,8 +26,14 @@
         </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
-            <el-button size="small" :disabled="!canManage" @click.stop="openForm(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="remove(scope.row)">删除</el-button>
+            <el-button size="small" :disabled="!canManage" @click.stop="openForm(scope.row)">
+              <el-icon><Edit /></el-icon>
+              <span>编辑</span>
+            </el-button>
+            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="remove(scope.row)">
+              <el-icon><Delete /></el-icon>
+              <span>删除</span>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -48,8 +57,14 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" @click="save">保存</el-button>
+        <el-button @click="formVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" @click="save">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -62,6 +77,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { orgApi, type Department } from "../api/org";
 import { useOrgStore } from "../store/org";
 import { useAuthStore } from "../store/auth";
+import { Check, Close, Delete, Edit, Plus } from "@element-plus/icons-vue";
 
 const orgStore = useOrgStore();
 const auth = useAuthStore();

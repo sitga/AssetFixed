@@ -5,7 +5,7 @@
   <div v-else class="app-shell" :class="{ 'drawer-collapsed': !drawerOpen }">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark"></div>
+        <div class="brand-mark has-logo" :style="brandLogoStyle"></div>
         <div class="brand-copy">
           <div class="brand-title">固定资产管理</div>
           <div class="brand-sub">企业资产台账系统</div>
@@ -107,8 +107,9 @@
     <main class="content">
       <header class="topbar">
         <div class="topbar-main">
-          <el-button size="small" class="drawer-toggle" circle @click="toggleDrawer">
+          <el-button size="small" class="drawer-toggle" @click="toggleDrawer">
             <el-icon><component :is="drawerOpen ? Fold : Expand" /></el-icon>
+            <span>{{ drawerLabel }}</span>
           </el-button>
           <div class="topbar-title">固定资产管理系统</div>
         </div>
@@ -155,12 +156,17 @@ import {
 } from "@element-plus/icons-vue";
 import { useAuthStore } from "./store/auth";
 import { useOrgStore } from "./store/org";
+import logoUrl from "./assets/company-logo.svg";
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const orgStore = useOrgStore();
 const drawerOpen = ref(true);
+const drawerLabel = computed(() => (drawerOpen.value ? "收起" : "展开"));
+const brandLogoStyle = computed(() => ({
+  backgroundImage: `url(${logoUrl})`
+}));
 const isLogin = computed(() => route.path === "/login");
 const canAssetRead = computed(() => auth.hasPermission("asset:read"));
 const canApproval = computed(() => auth.hasAny(["approval:read", "approval:submit", "approval:write"]));

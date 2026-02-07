@@ -6,8 +6,14 @@
         <div class="page-sub">查看系统关键操作记录与访问轨迹</div>
       </div>
       <div class="page-actions">
-        <el-button @click="resetFilters">重置</el-button>
-        <el-button @click="load">刷新</el-button>
+        <el-button @click="resetFilters">
+          <el-icon><RefreshLeft /></el-icon>
+          <span>重置</span>
+        </el-button>
+        <el-button @click="load">
+          <el-icon><Refresh /></el-icon>
+          <span>刷新</span>
+        </el-button>
       </div>
     </div>
 
@@ -22,7 +28,10 @@
           style="width: 180px"
           @keyup.enter="load"
         />
-        <el-button @click="load">查询</el-button>
+        <el-button @click="load">
+          <el-icon><Search /></el-icon>
+          <span>查询</span>
+        </el-button>
       </div>
 
       <el-table :data="items" size="small" v-loading="loading" height="480">
@@ -65,6 +74,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { auditApi, type AuditLogItem } from "../api/audit";
+import { Refresh, RefreshLeft, Search } from "@element-plus/icons-vue";
 
 const loading = ref(false);
 const items = ref<AuditLogItem[]>([]);

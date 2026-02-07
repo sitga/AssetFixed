@@ -11,6 +11,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
   Page<UserAccount> findByDepartmentId(Long departmentId, Pageable pageable);
 
+  boolean existsByDepartmentId(Long departmentId);
+
   List<UserAccount> findByIdInAndActiveTrue(List<Long> ids);
 
   List<UserAccount> findByIdInAndDepartmentIdAndActiveTrue(List<Long> ids, Long departmentId);

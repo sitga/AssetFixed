@@ -1,0 +1,24 @@
+﻿.swagger-ui .topbar {
+  background: #e9f2fb;
+  border-bottom: 1px solid #d4e2f1;
+  box-shadow: none;
+}
+
+.swagger-ui .topbar .link {
+  display: none;
+}
+
+.swagger-ui .topbar .topbar-wrapper {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.swagger-ui .topbar .topbar-wrapper::before {
+  content: "";
+  display: inline-block;
+  width: 180px;
+  height: 32px;
+  background: url("./custom-logo.svg") no-repeat left center;
+  background-size: contain;
+}

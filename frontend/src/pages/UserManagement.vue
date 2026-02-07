@@ -9,7 +9,10 @@
         <el-select v-model="filters.departmentId" placeholder="部门筛选" clearable style="width: 180px">
           <el-option v-for="dept in departments" :key="dept.id" :label="dept.name" :value="dept.id" />
         </el-select>
-        <el-button type="primary" :disabled="!canManage" @click="openUserForm()">新增用户</el-button>
+        <el-button type="primary" :disabled="!canManage" @click="openUserForm()">
+          <el-icon><Plus /></el-icon>
+          <span>新增用户</span>
+        </el-button>
       </div>
     </div>
 
@@ -27,9 +30,18 @@
         </el-table-column>
         <el-table-column label="操作" width="220">
           <template #default="scope">
-            <el-button size="small" :disabled="!canManage" @click.stop="openUserForm(scope.row)">编辑</el-button>
-            <el-button size="small" type="primary" :disabled="!canManage" @click.stop="openUserRoles(scope.row)">分配角色</el-button>
-            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="deactivate(scope.row)">停用</el-button>
+            <el-button size="small" :disabled="!canManage" @click.stop="openUserForm(scope.row)">
+              <el-icon><Edit /></el-icon>
+              <span>编辑</span>
+            </el-button>
+            <el-button size="small" type="primary" :disabled="!canManage" @click.stop="openUserRoles(scope.row)">
+              <el-icon><Key /></el-icon>
+              <span>分配角色</span>
+            </el-button>
+            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="deactivate(scope.row)">
+              <el-icon><Close /></el-icon>
+              <span>停用</span>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -62,8 +74,14 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="userFormVisible = false">取消</el-button>
-        <el-button type="primary" :disabled="!canManage" @click="saveUser">保存</el-button>
+        <el-button @click="userFormVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" :disabled="!canManage" @click="saveUser">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
 
@@ -77,8 +95,14 @@
         </el-checkbox-group>
       </div>
       <template #footer>
-        <el-button @click="roleAssignVisible = false">取消</el-button>
-        <el-button type="primary" :disabled="!canManage" @click="saveUserRoles">保存</el-button>
+        <el-button @click="roleAssignVisible = false">
+          <el-icon><Close /></el-icon>
+          <span>取消</span>
+        </el-button>
+        <el-button type="primary" :disabled="!canManage" @click="saveUserRoles">
+          <el-icon><Check /></el-icon>
+          <span>保存</span>
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -91,6 +115,7 @@ import { ElMessage } from "element-plus";
 import { orgApi, type UserAccount } from "../api/org";
 import { useOrgStore } from "../store/org";
 import { useAuthStore } from "../store/auth";
+import { Check, Close, Edit, Key, Plus } from "@element-plus/icons-vue";
 
 const orgStore = useOrgStore();
 const auth = useAuthStore();

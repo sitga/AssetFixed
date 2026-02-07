@@ -1,15 +1,21 @@
 <template>
   <div class="login-page">
     <div class="login-card">
+      <div class="login-logo">
+        <img :src="logoUrl" alt="公司LOGO" />
+      </div>
       <div class="login-title">固定资产管理系统</div>
       <el-form :model="form" @submit.prevent>
         <el-form-item>
-          <el-input v-model="form.username" placeholder="用户名" />
+          <el-input v-model="form.username" placeholder="用户名" @keyup.enter="submit" />
         </el-form-item>
         <el-form-item>
-          <el-input v-model="form.password" type="password" placeholder="密码" show-password />
+          <el-input v-model="form.password" type="password" placeholder="密码" show-password @keyup.enter="submit" />
         </el-form-item>
-        <el-button style="width: 100%" @click="submit" :loading="loading">登录</el-button>
+        <el-button style="width: 100%" @click="submit" :loading="loading">
+          <el-icon><Key /></el-icon>
+          <span>登录</span>
+        </el-button>
       </el-form>
       <div class="login-note">默认管理员账号：admin / admin123</div>
     </div>
@@ -21,6 +27,8 @@ import { reactive, ref } from "vue";
 import { authApi } from "../api/auth";
 import { useAuthStore } from "../store/auth";
 import { useRouter } from "vue-router";
+import { Key } from "@element-plus/icons-vue";
+import logoUrl from "../assets/company-logo.svg";
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -51,7 +59,7 @@ const submit = async () => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #d9eaf8;
+  background: #cfd6dd;
 }
 
 .login-card {
@@ -60,7 +68,19 @@ const submit = async () => {
   border: 1px solid #b7d2e8;
   background: rgba(247, 251, 255, 0.95);
   padding: 28px;
-  box-shadow: 0 20px 44px rgba(16, 51, 77, 0.16);
+  box-shadow: none;
+}
+
+.login-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.login-logo img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
 }
 
 .login-title {
@@ -68,6 +88,7 @@ const submit = async () => {
   font-weight: 700;
   color: #10334d;
   margin-bottom: 18px;
+  text-align: center;
 }
 
 .login-note {
