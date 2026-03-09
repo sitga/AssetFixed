@@ -1,40 +1,40 @@
 <template>
-  <div class="audit-page">
-    <div class="page-header">
-      <div>
-        <div class="page-title">审计日志</div>
-        <div class="page-sub">查看系统关键操作记录与访问轨迹</div>
+  <div class="admin-page audit-page">
+    <section class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-title">审计日志</div>
+        <div class="admin-subtitle">查看系统关键操作记录、资源变更与访问轨迹</div>
       </div>
-      <div class="page-actions">
-        <el-button @click="resetFilters">
+      <div class="admin-actions">
+        <el-button size="small" @click="resetFilters">
           <el-icon><RefreshLeft /></el-icon>
           <span>重置</span>
         </el-button>
-        <el-button @click="load">
+        <el-button size="small" @click="load">
           <el-icon><Refresh /></el-icon>
           <span>刷新</span>
         </el-button>
       </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <div class="filter-row">
-        <el-input v-model="filters.action" placeholder="操作动作（如 ASSET_CREATE）" clearable style="width: 220px" />
-        <el-input v-model="filters.resourceType" placeholder="资源类型（如 ASSET）" clearable style="width: 220px" />
+    <section class="admin-card">
+      <div class="admin-filter-row filter-row">
+        <el-input v-model="filters.action" placeholder="操作动作，如 ASSET_CREATE" clearable style="width: 220px" />
+        <el-input v-model="filters.resourceType" placeholder="资源类型，如 ASSET" clearable style="width: 220px" />
         <el-input
           v-model="filters.resourceId"
-          placeholder="资源ID"
+          placeholder="资源 ID"
           clearable
           style="width: 180px"
           @keyup.enter="load"
         />
-        <el-button @click="load">
+        <el-button size="small" @click="load">
           <el-icon><Search /></el-icon>
           <span>查询</span>
         </el-button>
       </div>
 
-      <el-table :data="items" size="small" v-loading="loading" height="480">
+      <el-table :data="items" size="small" v-loading="loading" height="500">
         <el-table-column prop="id" label="编号" width="90" />
         <el-table-column prop="createdAt" label="时间" width="180">
           <template #default="scope">{{ formatTime(scope.row.createdAt) }}</template>
@@ -46,15 +46,15 @@
         <el-table-column prop="resourceType" label="资源类型" width="120">
           <template #default="scope">{{ scope.row.resourceType || "-" }}</template>
         </el-table-column>
-        <el-table-column prop="resourceId" label="资源ID" width="110">
+        <el-table-column prop="resourceId" label="资源 ID" width="110">
           <template #default="scope">{{ scope.row.resourceId ?? "-" }}</template>
         </el-table-column>
-        <el-table-column prop="detail" label="详情" min-width="240">
+        <el-table-column prop="detail" label="详情" min-width="260" show-overflow-tooltip>
           <template #default="scope">{{ scope.row.detail || "-" }}</template>
         </el-table-column>
       </el-table>
 
-      <div class="pager">
+      <div class="admin-table-foot">
         <el-pagination
           background
           layout="total, sizes, prev, pager, next"
@@ -66,15 +66,15 @@
           @size-change="onSizeChange"
         />
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { auditApi, type AuditLogItem } from "../api/audit";
 import { Refresh, RefreshLeft, Search } from "@element-plus/icons-vue";
+import { auditApi, type AuditLogItem } from "../api/audit";
 
 const loading = ref(false);
 const items = ref<AuditLogItem[]>([]);
@@ -108,7 +108,7 @@ const load = async () => {
       total.value = resp.data.total;
     }
   } catch (error: any) {
-    ElMessage.error(error?.response?.data?.message || "加载审计日志失败");
+    ElMessage.error(error?.response?.data?.message || "审计日志加载失败");
   } finally {
     loading.value = false;
   }
@@ -137,52 +137,7 @@ onMounted(load);
 </script>
 
 <style scoped>
-.audit-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-sub {
-  color: #6b7c86;
-  margin-top: 6px;
-}
-
-.page-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.panel {
-  background: #f9fafb;
-  border: 1px solid #e3e8ec;
-  border-radius: 14px;
-  padding: 16px;
-}
-
 .filter-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
   margin-bottom: 12px;
-}
-
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
 }
 </style>

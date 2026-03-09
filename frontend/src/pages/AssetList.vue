@@ -1,9 +1,9 @@
 <template>
   <div class="asset-page">
     <section class="page-head">
-      <div>
-        <div class="page-title">设备台账</div>
-        <div class="page-subtitle">按关键字、部门、类别和状态管理固定资产设备清单</div>
+      <div class="admin-heading">
+        <div class="admin-title">设备台账</div>
+        <div class="admin-subtitle">按关键字、部门、类别和状态管理固定资产设备清单</div>
       </div>
       <div class="head-actions">
         <el-upload class="upload" action="" :show-file-list="false" :http-request="handleImport">
@@ -784,19 +784,6 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #1f2937;
-  line-height: 1.2;
-}
-
-.page-subtitle {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #667085;
 }
 
 .head-actions {

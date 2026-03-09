@@ -1,52 +1,76 @@
-﻿<template>
-  <div class="dashboard">
-    <div class="dashboard-header">
-      <div>
-        <div class="dashboard-title">资产总览</div>
-        <div class="dashboard-sub">实时统计当前部门可见资产数据</div>
+<template>
+  <div class="admin-page dashboard-page">
+    <section class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-title">资产总览</div>
+        <div class="admin-subtitle">汇总当前账号可查看的资产分布、状态与近 30 天新增趋势</div>
       </div>
-      <el-button size="small" @click="refresh" :loading="loading">
-        <el-icon><Refresh /></el-icon>
-        <span>刷新数据</span>
-      </el-button>
-    </div>
-
-    <div class="kpi-grid">
-      <div v-for="card in kpis" :key="card.label" class="kpi-card">
-        <div class="kpi-label">{{ card.label }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
+      <div class="admin-actions">
+        <el-button size="small" @click="refresh" :loading="loading">
+          <el-icon><Refresh /></el-icon>
+          <span>刷新数据</span>
+        </el-button>
       </div>
-    </div>
+    </section>
 
-    <div class="dashboard-grid">
-      <div class="panel">
-        <div class="panel-title">设备分组</div>
-        <div class="group-grid">
-          <div v-for="item in groupStats" :key="item.label" class="group-card">
-            <div class="group-label">{{ item.label }}</div>
-            <div class="group-value">{{ item.value }}</div>
-            <div class="group-track">
-              <div class="group-fill" :style="{ width: barWidth(item.value, maxGroup) }"></div>
+    <section class="admin-summary-strip">
+      <div v-for="card in kpis" :key="card.label" class="admin-summary-card">
+        <div class="admin-summary-icon">
+          <el-icon><component :is="card.icon" /></el-icon>
+        </div>
+        <div>
+          <div class="admin-summary-label">{{ card.label }}</div>
+          <div class="admin-summary-value">{{ card.value }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-grid dashboard-grid">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <div class="admin-card-title">设备分组</div>
+            <div class="admin-card-subtitle">电子设备与办公设备的当前数量分布</div>
+          </div>
+        </div>
+        <div class="metric-list">
+          <div v-for="item in groupStats" :key="item.label" class="metric-item">
+            <div class="metric-top">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </div>
+            <div class="metric-track">
+              <div class="metric-fill" :style="{ width: barWidth(item.value, maxGroup) }"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title">按使用状态</div>
-        <div class="bar-list">
-          <div v-for="item in statusStats" :key="item.key" class="bar-item">
-            <div class="bar-label">{{ item.label }}</div>
-            <div class="bar-track">
-              <div class="bar-fill status" :style="{ width: barWidth(item.value, maxStatus) }"></div>
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <div class="admin-card-title">使用状态</div>
+            <div class="admin-card-subtitle">按状态统计在库、在用、闲置、维修与处置情况</div>
+          </div>
+        </div>
+        <div class="status-list">
+          <div v-for="item in statusStats" :key="item.key" class="status-item">
+            <div class="status-label">{{ item.label }}</div>
+            <div class="status-track">
+              <div class="status-fill" :style="{ width: barWidth(item.value, maxStatus) }"></div>
             </div>
-            <div class="bar-value">{{ item.value }}</div>
+            <div class="status-value">{{ item.value }}</div>
           </div>
         </div>
       </div>
 
-      <div class="panel panel-wide">
-        <div class="panel-title">每日新增资产</div>
+      <div class="admin-card is-wide">
+        <div class="admin-card-head">
+          <div>
+            <div class="admin-card-title">每日新增资产</div>
+            <div class="admin-card-subtitle">近 30 天新增资产走势，无新增时保持水平线，有变化时在拐点标记圆点</div>
+          </div>
+        </div>
         <div class="timeline-chart">
           <div class="y-axis">
             <span v-for="tick in yAxisTicks" :key="tick">{{ tick }}</span>
@@ -71,26 +95,30 @@
         </div>
       </div>
 
-      <div class="panel panel-wide">
-        <div class="panel-title">按资产类别</div>
-        <div class="panel-note">展示具体设备品类，建议重点关注数量较高的类别</div>
+      <div class="admin-card is-wide">
+        <div class="admin-card-head">
+          <div>
+            <div class="admin-card-title">资产类别分布</div>
+            <div class="admin-card-subtitle">按具体设备类别统计，方便快速识别高频资产</div>
+          </div>
+        </div>
         <div class="category-grid">
-          <div v-if="assetCategories.length === 0" class="category-empty">暂无分类数据</div>
+          <div v-if="assetCategories.length === 0" class="admin-empty">暂无分类数据</div>
           <div v-for="item in assetCategories" :key="item" class="category-item">
             <div class="category-name">{{ safeText(item) }}</div>
             <div class="category-count">{{ countByCategory(item) }}</div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
+import { Box, Grid, Histogram, Refresh } from "@element-plus/icons-vue";
 import { dashboardApi, type DashboardSummary } from "../api/dashboard";
 import { assetCategoryGroups, assetCategories } from "../constants/assetCategories";
-import { Refresh } from "@element-plus/icons-vue";
 
 const DAILY_WINDOW_DAYS = 30;
 const loading = ref(false);
@@ -203,9 +231,7 @@ const dailyTurningPoints = computed(() => {
     const next = counts[i + 1];
     const slope1 = curr - prev;
     const slope2 = next - curr;
-    if (slope1 === 0 && slope2 === 0) {
-      continue;
-    }
+    if (slope1 === 0 && slope2 === 0) continue;
     if ((slope1 === 0 && slope2 !== 0)
       || (slope1 !== 0 && slope2 === 0)
       || (slope1 > 0 && slope2 < 0)
@@ -238,16 +264,16 @@ const yAxisTicks = computed(() => {
 });
 
 const kpis = computed(() => [
-  { label: "资产总数", value: summary.total ?? 0 },
-  { label: "近30天新增", value: dailyStats.value.reduce((sum, item) => sum + item.count, 0) },
+  { label: "资产总数", value: summary.total ?? 0, icon: Box },
+  { label: "近 30 天新增", value: dailyStats.value.reduce((sum, item) => sum + item.count, 0), icon: Histogram },
   {
     label: "资产类别数",
-    value: summary.byCategory.filter((item) => item.category && item.category.trim()).length
+    value: summary.byCategory.filter((item) => item.category && item.category.trim()).length,
+    icon: Grid
   }
 ]);
 
 const barWidth = (value: number, max: number) => `${Math.round((value / Math.max(1, max)) * 100)}%`;
-const barHeight = (value: number, max: number) => `${Math.round((value / Math.max(1, max)) * 100)}%`;
 
 const refresh = async () => {
   loading.value = true;
@@ -269,171 +295,89 @@ onMounted(refresh);
 </script>
 
 <style scoped>
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.dashboard-title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.dashboard-sub {
-  color: #6b7c86;
-  margin-top: 6px;
-}
-
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.kpi-card {
-  padding: 16px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #dbe7f3;
-}
-
-.kpi-label {
-  font-size: 13px;
-  color: #6b7c86;
-}
-
-.kpi-value {
-  font-size: 26px;
-  font-weight: 700;
-  margin-top: 8px;
-  color: #0b4f6c;
-}
-
 .dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.panel {
-  border-radius: 16px;
-  border: 1px solid #e4edf3;
-  background: #ffffff;
-  padding: 18px;
-}
-
-.panel-wide {
+.is-wide {
   grid-column: 1 / -1;
 }
 
-.panel-title {
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: #0b4f6c;
-}
-
-.panel-note {
-  margin-top: -2px;
-  margin-bottom: 12px;
-  font-size: 12px;
-  color: #6d8291;
-}
-
-.group-grid {
+.metric-list,
+.status-list {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
-.group-card {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid #dbe7f3;
+.metric-item,
+.category-item {
+  padding: 10px 12px;
+  border: 1px solid #d8e2eb;
+  border-radius: 6px;
+  background: #f7fafc;
 }
 
-.group-label {
-  font-size: 12px;
-  color: #475569;
-}
-
-.group-value {
-  font-size: 20px;
-  font-weight: 700;
-  margin-top: 4px;
-  color: #0f172a;
-}
-
-.group-track {
-  margin-top: 10px;
-  height: 6px;
-  background: #e1ebf4;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.group-fill {
-  height: 100%;
-  background: #2f80ed;
-}
-
-.bar-list {
-  display: grid;
-  gap: 12px;
-}
-
-.bar-item {
-  display: grid;
-  grid-template-columns: 90px 1fr 50px;
-  align-items: center;
-  gap: 12px;
-}
-
-.bar-label {
-  font-size: 12px;
-  color: #52606d;
-}
-
-.bar-track {
-  height: 8px;
-  background: #e1ebf4;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  background: #3b82f6;
-}
-
-.bar-fill.status {
-  background: #f97316;
-}
-
-.bar-value {
+.metric-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 13px;
-  font-weight: 600;
-  color: #0b4f6c;
+  color: #314b60;
+}
+
+.metric-top strong {
+  font-size: 16px;
+  color: #1f3447;
+}
+
+.metric-track,
+.status-track {
+  margin-top: 8px;
+  height: 6px;
+  background: #e3ebf2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.metric-fill,
+.status-fill {
+  height: 100%;
+  background: #3a78b7;
+}
+
+.status-item {
+  display: grid;
+  grid-template-columns: 80px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-label,
+.status-value {
+  font-size: 12px;
+  color: #566d80;
+}
+
+.status-value {
   text-align: right;
+  font-weight: 600;
+  color: #1f3447;
 }
 
 .timeline-chart {
   display: grid;
-  grid-template-columns: 50px 1fr;
-  gap: 12px;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
   align-items: center;
 }
 
 .y-axis {
   display: grid;
   grid-template-rows: repeat(3, 1fr);
-  font-size: 12px;
-  color: #64748b;
+  font-size: 11px;
+  color: #708494;
   text-align: right;
-  padding-right: 6px;
+  padding-right: 4px;
 }
 
 .chart-area {
@@ -445,36 +389,35 @@ onMounted(refresh);
 .chart-canvas {
   position: relative;
   width: 100%;
-  height: 160px;
+  height: 168px;
 }
 
 .timeline-svg {
   width: 100%;
-  height: 160px;
+  height: 168px;
 }
 
 .timeline-grid {
-  stroke: #e2e8f0;
+  stroke: #dde7ef;
   stroke-width: 0.6;
   fill: none;
 }
 
 .timeline-line {
   fill: none;
-  stroke: #0ea5e9;
-  stroke-width: 0.32;
+  stroke: #2f76ba;
+  stroke-width: 0.26;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
-
 .timeline-dot {
   position: absolute;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: #0ea5e9;
+  background: #2f76ba;
   transform: translate(-50%, -50%);
 }
 
@@ -483,37 +426,31 @@ onMounted(refresh);
   grid-template-columns: repeat(auto-fit, minmax(24px, 1fr));
   gap: 2px;
   font-size: 10px;
-  color: #64748b;
+  color: #708494;
   text-align: center;
 }
 
 .category-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-}
-
-.category-item {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 12px;
-  border: 1px solid #dbe7f3;
+  gap: 10px;
 }
 
 .category-name {
-  font-size: 13px;
-  color: #4b5d6a;
+  font-size: 12px;
+  color: #5e7383;
 }
 
 .category-count {
-  font-size: 20px;
-  font-weight: 700;
-  color: #2f3a43;
   margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f3447;
 }
 
-.category-empty {
-  color: #8a97a3;
-  font-size: 13px;
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

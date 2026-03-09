@@ -1,11 +1,11 @@
 ﻿<template>
-  <div class="approval-page">
-    <div class="page-header">
-      <div>
-        <div class="page-title">审批中心</div>
-        <div class="page-sub">{{ pageSubTitle }}</div>
+  <div class="admin-page approval-page">
+    <div class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-title">审批中心</div>
+        <div class="admin-subtitle">{{ pageSubTitle }}</div>
       </div>
-      <div class="page-actions">
+      <div class="admin-actions">
         <el-button v-if="!isTemplateRoute && canSubmitApproval" @click="openCreate">
           <el-icon><Plus /></el-icon>
           <span>新建审批</span>
@@ -21,8 +21,8 @@
       </div>
     </div>
 
-    <div v-if="!isTemplateRoute" class="page-grid" :class="{ 'single-col': !canProcessApproval }">
-      <div class="panel">
+    <div v-if="!isTemplateRoute" class="admin-grid-2 page-grid" :class="{ 'single-col': !canProcessApproval }">
+      <div class="admin-card panel">
         <div class="panel-title">审批实例</div>
         <el-table :data="items" size="small" height="320">
           <el-table-column prop="id" label="编号" width="80" />
@@ -35,7 +35,7 @@
           </el-table-column>
         </el-table>
       </div>
-      <div v-if="canProcessApproval" class="panel">
+      <div v-if="canProcessApproval" class="admin-card panel">
         <div class="panel-title">我的任务</div>
         <el-table :data="tasks" size="small" height="320">
           <el-table-column prop="id" label="任务编号" width="80" />
@@ -241,9 +241,9 @@
       </template>
     </el-dialog>
 
-    <div v-if="isTemplateRoute && canTemplateManage" class="panel">
+    <div v-if="isTemplateRoute && canTemplateManage" class="admin-card panel">
       <div class="template-layout">
-        <div class="template-panel">
+        <div class="admin-card template-panel">
           <div class="panel-title">模板列表</div>
           <div class="panel-actions">
             <el-button size="small" @click="openTemplateForm()">
@@ -278,7 +278,7 @@
             </el-table-column>
           </el-table>
         </div>
-        <div class="template-panel">
+        <div class="admin-card template-panel">
           <div class="panel-title">审批节点</div>
           <div class="panel-actions">
             <el-button size="small" type="primary" :disabled="!selectedTemplate" @click="openNodeForm()">
@@ -314,7 +314,7 @@
         </div>
       </div>
     </div>
-    <div v-if="isTemplateRoute && !canTemplateManage" class="panel">
+    <div v-if="isTemplateRoute && !canTemplateManage" class="admin-card panel">
       <el-empty description="仅系统管理员可配置审批模板" />
     </div>
 
@@ -1013,38 +1013,8 @@ onMounted(loadOptions);
 </script>
 
 <style scoped>
-.approval-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-sub {
-  color: #6b7c86;
-  margin-top: 6px;
-}
-
-.page-actions {
-  display: flex;
-  gap: 12px;
-}
-
 .page-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .page-grid.single-col {
@@ -1061,20 +1031,20 @@ onMounted(loadOptions);
 .search-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .panel {
-  background: #f9fafb;
-  border: 1px solid #e3e8ec;
-  border-radius: 14px;
-  padding: 18px;
+  padding: 12px;
 }
 
 .panel-title {
+  font-size: 13px;
   font-weight: 700;
   margin-bottom: 8px;
+  color: #22394d;
 }
 
 .panel-actions {
@@ -1086,17 +1056,13 @@ onMounted(loadOptions);
 .template-layout {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-  gap: 16px;
+  gap: 12px;
   max-height: 82vh;
   overflow-y: auto;
-  padding-right: 4px;
 }
 
 .template-panel {
-  background: #f9fafb;
-  border: 1px solid #e3e8ec;
-  border-radius: 14px;
-  padding: 16px;
+  padding: 12px;
   min-width: 0;
 }
 
@@ -1107,9 +1073,9 @@ onMounted(loadOptions);
 .asset-preview {
   margin-top: 16px;
   padding: 16px;
-  border-radius: 12px;
-  background: #f6f8fb;
-  border: 1px solid #e3e8ec;
+  border-radius: 6px;
+  background: #f7fafc;
+  border: 1px solid #d8e2eb;
 }
 
 .preview-title {
@@ -1120,7 +1086,7 @@ onMounted(loadOptions);
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
+  gap: 12px 16px;
 }
 
 .detail-section {
@@ -1130,19 +1096,30 @@ onMounted(loadOptions);
 .section-title {
   font-weight: 700;
   margin-bottom: 12px;
-  color: #0b4f6c;
+  color: #22394d;
 }
 
 .detail-label {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: #6b7c87;
 }
 
 .detail-value {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #0b1f29;
+  color: #1f3447;
+}
+
+@media (max-width: 1200px) {
+  .page-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .detail-grid,
+  .asset-picker {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

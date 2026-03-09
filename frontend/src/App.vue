@@ -8,7 +8,7 @@
         <div class="brand-mark has-logo" :style="brandLogoStyle"></div>
         <div class="brand-copy">
           <div class="brand-title">固定资产管理</div>
-          <div class="brand-sub">企业资产台账系统</div>
+          <div class="brand-sub">企业资产台账平台</div>
         </div>
       </div>
 
@@ -19,7 +19,7 @@
         </el-menu-item>
         <el-menu-item v-if="canAssetRead" index="/assets">
           <el-icon><Box /></el-icon>
-          <span>资产台账</span>
+          <span>设备台账</span>
         </el-menu-item>
 
         <el-sub-menu v-if="canApproval" index="approvals">
@@ -107,16 +107,22 @@
     <main class="content">
       <header class="topbar">
         <div class="topbar-main">
-          <el-button size="small" class="drawer-toggle" @click="toggleDrawer">
+          <el-button size="small" class="drawer-toggle" circle :title="drawerTitle" @click="toggleDrawer">
             <el-icon><component :is="drawerOpen ? Fold : Expand" /></el-icon>
-            <span>{{ drawerLabel }}</span>
           </el-button>
-          <div class="topbar-title">固定资产管理系统</div>
+          <div>
+            <div class="topbar-title">{{ currentTitle }}</div>
+            <div class="topbar-meta">企业固定资产全流程管理</div>
+          </div>
         </div>
-        <el-button size="small" @click="logout">
-          <el-icon><SwitchButton /></el-icon>
-          <span>退出登录</span>
-        </el-button>
+
+        <div class="topbar-user">
+          <span>当前账号：<strong>{{ auth.username || "未命名用户" }}</strong></span>
+          <el-button size="small" @click="logout">
+            <el-icon><SwitchButton /></el-icon>
+            <span>退出登录</span>
+          </el-button>
+        </div>
       </header>
 
       <section class="page">
@@ -134,6 +140,7 @@ import {
   CircleCheck,
   DataAnalysis,
   Delete,
+  Document,
   EditPen,
   Expand,
   Finished,
@@ -149,7 +156,6 @@ import {
   SwitchButton,
   Tools,
   TrendCharts,
-  Document,
   User,
   UserFilled,
   VideoPause
@@ -163,15 +169,38 @@ const router = useRouter();
 const auth = useAuthStore();
 const orgStore = useOrgStore();
 const drawerOpen = ref(true);
-const drawerLabel = computed(() => (drawerOpen.value ? "收起" : "展开"));
+
+const routeTitleMap: Record<string, string> = {
+  "/dashboard": "仪表盘",
+  "/assets": "设备台账",
+  "/approvals": "审批概览",
+  "/approvals/acceptance": "资产验收",
+  "/approvals/assign": "资产领用",
+  "/approvals/return": "资产归还",
+  "/approvals/change": "资产变更",
+  "/approvals/transfer": "资产调拨",
+  "/approvals/deactivate": "资产停用",
+  "/approvals/repair": "资产维修",
+  "/approvals/scrap": "资产报废",
+  "/approvals/inventory": "资产盘点",
+  "/approvals/templates": "模板配置",
+  "/depreciation": "折旧管理",
+  "/audit": "审计日志",
+  "/org/departments": "部门管理",
+  "/org/roles": "角色权限",
+  "/org/users": "用户管理"
+};
+
 const brandLogoStyle = computed(() => ({
   backgroundImage: `url(${logoUrl})`
 }));
 const isLogin = computed(() => route.path === "/login");
+const currentTitle = computed(() => routeTitleMap[route.path] || "固定资产管理");
+const drawerTitle = computed(() => (drawerOpen.value ? "收起导航" : "展开导航"));
 const canAssetRead = computed(() => auth.hasPermission("asset:read"));
 const canApproval = computed(() => auth.hasAny(["approval:read", "approval:submit", "approval:write"]));
 const canTemplateManage = computed(() => auth.hasPermission("admin:all"));
-const canDepreciation = computed(() => auth.hasPermission("admin:all"));
+const canDepreciation = computed(() => auth.hasPermission("depreciation:read"));
 const canAudit = computed(() => auth.hasPermission("audit:read"));
 const canOrg = computed(() => auth.hasPermission("admin:all"));
 
@@ -202,11 +231,5 @@ onBeforeUnmount(() => {
 <style scoped>
 .login-wrapper {
   min-height: 100vh;
-}
-
-.topbar-main {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 </style>

@@ -1,22 +1,27 @@
-﻿<template>
-  <div class="depreciation-page">
-    <div class="page-header">
-      <div>
-        <div class="page-title">折旧管理</div>
-        <div class="page-sub">统一管理资产折旧政策与折旧记录</div>
+<template>
+  <div class="admin-page depreciation-page">
+    <section class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-title">折旧管理</div>
+        <div class="admin-subtitle">统一维护折旧政策、选择资产计算折旧并查看折旧记录</div>
       </div>
-      <div class="page-actions">
-        <el-button type="primary" @click="openPolicyForm()">
+      <div class="admin-actions">
+        <el-button size="small" @click="openPolicyForm()">
           <el-icon><Plus /></el-icon>
           <span>新建政策</span>
         </el-button>
       </div>
-    </div>
+    </section>
 
-    <div class="page-grid">
-      <div class="panel">
-        <div class="panel-title">折旧政策</div>
-        <el-table :data="policies" size="small" height="360">
+    <section class="admin-grid-2">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <div class="admin-card-title">折旧政策</div>
+            <div class="admin-card-subtitle">按折旧算法、使用年限与残值率维护企业折旧规则</div>
+          </div>
+        </div>
+        <el-table :data="policies" size="small" height="380">
           <el-table-column prop="name" label="名称" min-width="160" />
           <el-table-column prop="method" label="方法" width="160">
             <template #default="scope">{{ methodLabel(scope.row.method) }}</template>
@@ -26,23 +31,31 @@
           <el-table-column prop="active" label="启用" width="80">
             <template #default="scope">{{ scope.row.active ? "是" : "否" }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="180">
+          <el-table-column label="操作" min-width="140">
             <template #default="scope">
-              <el-button size="small" @click="openPolicyForm(scope.row)">
-                <el-icon><Edit /></el-icon>
-                <span>编辑</span>
-              </el-button>
-              <el-button size="small" type="danger" @click="removePolicy(scope.row)">
-                <el-icon><Delete /></el-icon>
-                <span>删除</span>
-              </el-button>
+              <div class="table-actions">
+                <el-button link type="primary" @click="openPolicyForm(scope.row)">
+                  <el-icon><Edit /></el-icon>
+                  <span>编辑</span>
+                </el-button>
+                <el-button link type="danger" @click="removePolicy(scope.row)">
+                  <el-icon><Delete /></el-icon>
+                  <span>删除</span>
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
       </div>
 
-      <div class="panel">
-        <div class="panel-title">折旧计算</div>
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <div class="admin-card-title">折旧计算</div>
+            <div class="admin-card-subtitle">选择资产后生成折旧记录，结果可直接用于财务核对</div>
+          </div>
+        </div>
+
         <div class="asset-select">
           <el-input v-model="assetLabel" readonly placeholder="请选择资产" />
           <el-button @click="openAssetSearch">
@@ -80,7 +93,7 @@
 
         <div class="calc-form">
           <el-form :model="calcForm" label-width="120px">
-            <el-form-item label="折旧计算截止日期">
+            <el-form-item label="折旧截止日期">
               <el-date-picker v-model="calcForm.asOfDate" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
           </el-form>
@@ -91,8 +104,8 @@
         </div>
 
         <div class="record-block">
-          <div class="panel-title">折旧记录</div>
-          <el-table :data="records" size="small" height="260">
+          <div class="admin-card-title record-title">折旧记录</div>
+          <el-table :data="records" size="small" height="250">
             <el-table-column prop="periodDate" label="期间" width="120" />
             <el-table-column prop="amount" label="本期折旧" width="140" />
             <el-table-column prop="accumulated" label="累计折旧" width="140" />
@@ -100,7 +113,7 @@
           </el-table>
         </div>
       </div>
-    </div>
+    </section>
 
     <el-dialog v-model="policyFormVisible" width="min(520px, 92vw)" :title="policyFormTitle">
       <el-form :model="policyForm" label-width="140px">
@@ -137,7 +150,7 @@
     </el-dialog>
 
     <el-dialog v-model="assetSearchVisible" width="min(880px, 94vw)" title="资产查询">
-      <div class="search-bar">
+      <div class="dialog-toolbar">
         <el-input v-model="assetKeyword" placeholder="输入资产编号或设备编号进行查询" @keyup.enter="searchAssets" />
         <el-button type="primary" @click="searchAssets">
           <el-icon><Search /></el-icon>
@@ -153,7 +166,7 @@
         <el-table-column prop="usePersonName" label="使用人" width="120" />
         <el-table-column label="操作" width="120">
           <template #default="scope">
-            <el-button size="small" type="primary" @click="selectAsset(scope.row)">
+            <el-button link type="primary" @click="selectAsset(scope.row)">
               <el-icon><Check /></el-icon>
               <span>选择</span>
             </el-button>
@@ -167,9 +180,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
+import { Check, Close, Delete, Edit, Plus, Search, TrendCharts } from "@element-plus/icons-vue";
 import { depreciationApi, type DepreciationPolicy, type DepreciationRecord } from "../api/depreciation";
 import { assetApi, type AssetDetail, type AssetListItem } from "../api/asset";
-import { Check, Close, Delete, Edit, Plus, Search, TrendCharts } from "@element-plus/icons-vue";
 
 const policies = ref<DepreciationPolicy[]>([]);
 const records = ref<DepreciationRecord[]>([]);
@@ -330,12 +343,11 @@ const calculate = async () => {
     ElMessage.error("请选择截止日期");
     return;
   }
-  const payload = {
-    assetId: selectedAsset.value.id,
-    asOfDate: calcForm.asOfDate
-  };
   try {
-    const resp = await depreciationApi.calculate(payload);
+    const resp = await depreciationApi.calculate({
+      assetId: selectedAsset.value.id,
+      asOfDate: calcForm.asOfDate
+    });
     if (resp.success) {
       records.value = resp.data;
       ElMessage.success("折旧记录已生成");
@@ -349,99 +361,54 @@ onMounted(loadPolicies);
 </script>
 
 <style scoped>
-.depreciation-page {
+.asset-select,
+.dialog-toolbar,
+.table-actions {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-sub {
-  color: #6b7c86;
-  margin-top: 6px;
-}
-
-.page-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.page-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 16px;
-}
-
-.panel {
-  background: #f9fafb;
-  border: 1px solid #e3e8ec;
-  border-radius: 14px;
-  padding: 18px;
-  min-width: 0;
-}
-
-.panel-title {
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-
 .asset-select {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 12px;
   margin-bottom: 12px;
 }
 
 .asset-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  padding: 12px;
-  background: #f6f8fb;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  gap: 10px;
   margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #d8e2eb;
+  border-radius: 6px;
+  background: #f7fafc;
 }
 
 .summary-label {
   font-size: 12px;
-  color: #6b7c86;
+  color: #667b8c;
 }
 
 .summary-value {
-  font-size: 14px;
+  margin-top: 4px;
+  font-size: 13px;
   font-weight: 600;
-  color: #0b1f29;
+  color: #1f3447;
 }
 
 .calc-form {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
 }
 
 .record-block {
   margin-top: 12px;
 }
 
-.search-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
+.record-title {
+  margin-bottom: 8px;
 }
 </style>

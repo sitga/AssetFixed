@@ -1,43 +1,45 @@
-﻿<template>
-  <div class="dept-page">
-    <div class="page-header">
-      <div>
-        <div class="page-title">部门管理</div>
-        <div class="page-sub">维护部门层级，供用户与资产使用</div>
+<template>
+  <div class="admin-page dept-page">
+    <section class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-title">部门管理</div>
+        <div class="admin-subtitle">维护部门层级、编码与启停状态，供用户和资产模块统一引用</div>
       </div>
-      <div class="page-actions">
-        <el-button type="primary" :disabled="!canManage" @click="openForm()">
+      <div class="admin-actions">
+        <el-button size="small" :disabled="!canManage" @click="openForm()">
           <el-icon><Plus /></el-icon>
           <span>新增部门</span>
         </el-button>
       </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <el-table :data="departments" height="520">
-        <el-table-column prop="name" label="部门名称" min-width="160" />
+    <section class="admin-card">
+      <el-table :data="departments" size="small" height="540">
+        <el-table-column prop="name" label="部门名称" min-width="180" />
         <el-table-column prop="code" label="部门编码" width="140" />
-        <el-table-column prop="parentId" label="上级部门" min-width="160">
+        <el-table-column prop="parentId" label="上级部门" min-width="180">
           <template #default="scope">{{ departmentName(scope.row.parentId) }}</template>
         </el-table-column>
-        <el-table-column prop="path" label="路径" min-width="200" />
+        <el-table-column prop="path" label="层级路径" min-width="220" show-overflow-tooltip />
         <el-table-column prop="active" label="状态" width="90">
           <template #default="scope">{{ scope.row.active ? "启用" : "停用" }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="170">
           <template #default="scope">
-            <el-button size="small" :disabled="!canManage" @click.stop="openForm(scope.row)">
-              <el-icon><Edit /></el-icon>
-              <span>编辑</span>
-            </el-button>
-            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="remove(scope.row)">
-              <el-icon><Delete /></el-icon>
-              <span>删除</span>
-            </el-button>
+            <div class="table-actions">
+              <el-button link type="primary" :disabled="!canManage" @click.stop="openForm(scope.row)">
+                <el-icon><Edit /></el-icon>
+                <span>编辑</span>
+              </el-button>
+              <el-button link type="danger" :disabled="!canManage" @click.stop="remove(scope.row)">
+                <el-icon><Delete /></el-icon>
+                <span>删除</span>
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
-    </div>
+    </section>
 
     <el-dialog v-model="formVisible" width="min(520px, 92vw)" :title="formTitle">
       <el-form :model="form" label-width="90px">
@@ -74,10 +76,10 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { ElMessage, ElMessageBox } from "element-plus";
+import { Check, Close, Delete, Edit, Plus } from "@element-plus/icons-vue";
 import { orgApi, type Department } from "../api/org";
 import { useOrgStore } from "../store/org";
 import { useAuthStore } from "../store/auth";
-import { Check, Close, Delete, Edit, Plus } from "@element-plus/icons-vue";
 
 const orgStore = useOrgStore();
 const auth = useAuthStore();
@@ -193,39 +195,9 @@ onMounted(load);
 </script>
 
 <style scoped>
-.dept-page {
+.table-actions {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  gap: 6px;
   flex-wrap: wrap;
-}
-
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-sub {
-  color: #6b7c86;
-  margin-top: 6px;
-}
-
-.page-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.panel {
-  background: #f9fafb;
-  border: 1px solid #e3e8ec;
-  border-radius: 14px;
-  padding: 18px;
 }
 </style>

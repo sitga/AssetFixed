@@ -2,21 +2,24 @@
   <div class="login-page">
     <div class="login-card">
       <div class="login-logo">
-        <img :src="logoUrl" alt="公司LOGO" />
+        <img :src="logoUrl" alt="公司标识" />
       </div>
       <div class="login-title">固定资产管理系统</div>
+      <div class="login-subtitle">企业内网资产台账与审批平台</div>
+
       <el-form :model="form" @submit.prevent>
         <el-form-item>
-          <el-input v-model="form.username" placeholder="用户名" @keyup.enter="submit" />
+          <el-input v-model="form.username" placeholder="请输入用户名" @keyup.enter="submit" />
         </el-form-item>
         <el-form-item>
-          <el-input v-model="form.password" type="password" placeholder="密码" show-password @keyup.enter="submit" />
+          <el-input v-model="form.password" type="password" placeholder="请输入密码" show-password @keyup.enter="submit" />
         </el-form-item>
-        <el-button style="width: 100%" @click="submit" :loading="loading">
+        <el-button class="login-submit" @click="submit" :loading="loading">
           <el-icon><Key /></el-icon>
-          <span>登录</span>
+          <span>登录系统</span>
         </el-button>
       </el-form>
+
       <div class="login-note">默认管理员账号：admin / admin123</div>
     </div>
   </div>
@@ -24,10 +27,10 @@
 
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { authApi } from "../api/auth";
-import { useAuthStore } from "../store/auth";
 import { useRouter } from "vue-router";
 import { Key } from "@element-plus/icons-vue";
+import { authApi } from "../api/auth";
+import { useAuthStore } from "../store/auth";
 import logoUrl from "../assets/company-logo.svg";
 
 const router = useRouter();
@@ -59,16 +62,15 @@ const submit = async () => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #cfd6dd;
+  background: #bcc5cf;
 }
 
 .login-card {
   width: min(390px, 92vw);
-  border-radius: 18px;
-  border: 1px solid #b7d2e8;
-  background: rgba(247, 251, 255, 0.95);
-  padding: 28px;
-  box-shadow: none;
+  padding: 28px 28px 24px;
+  border: 1px solid #aebbc8;
+  border-radius: 8px;
+  background: rgba(248, 251, 253, 0.96);
 }
 
 .login-logo {
@@ -78,22 +80,33 @@ const submit = async () => {
 }
 
 .login-logo img {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
 }
 
 .login-title {
   font-size: 24px;
   font-weight: 700;
-  color: #10334d;
-  margin-bottom: 18px;
+  color: #1e3346;
   text-align: center;
+}
+
+.login-subtitle {
+  margin: 6px 0 20px;
+  font-size: 12px;
+  color: #6a7f90;
+  text-align: center;
+}
+
+.login-submit {
+  width: 100%;
 }
 
 .login-note {
   margin-top: 14px;
   font-size: 12px;
-  color: #6c879c;
+  color: #748899;
+  text-align: center;
 }
 </style>

@@ -1,51 +1,53 @@
-﻿<template>
-  <div class="user-page">
-    <div class="page-header">
-      <div>
-        <div class="page-title">用户管理</div>
-        <div class="page-sub">管理员维护用户与角色分配</div>
+<template>
+  <div class="admin-page user-page">
+    <section class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-title">用户管理</div>
+        <div class="admin-subtitle">维护账号、部门归属与角色分配，控制系统的菜单展示与操作权限</div>
       </div>
-      <div class="page-actions">
-        <el-select v-model="filters.departmentId" placeholder="部门筛选" clearable style="width: 180px">
+      <div class="admin-actions">
+        <el-select v-model="filters.departmentId" placeholder="按部门筛选" clearable style="width: 180px">
           <el-option v-for="dept in departments" :key="dept.id" :label="dept.name" :value="dept.id" />
         </el-select>
-        <el-button type="primary" :disabled="!canManage" @click="openUserForm()">
+        <el-button size="small" :disabled="!canManage" @click="openUserForm()">
           <el-icon><Plus /></el-icon>
           <span>新增用户</span>
         </el-button>
       </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <el-table :data="users" height="520" @row-click="selectUser">
+    <section class="admin-card">
+      <el-table :data="users" size="small" height="540" @row-click="selectUser">
         <el-table-column prop="username" label="账号" width="140" />
         <el-table-column prop="displayName" label="姓名" width="140" />
         <el-table-column prop="departmentId" label="部门" min-width="160">
           <template #default="scope">{{ departmentName(scope.row.departmentId) }}</template>
         </el-table-column>
-        <el-table-column prop="email" label="邮箱" min-width="160" />
-        <el-table-column prop="phone" label="电话" width="140" />
+        <el-table-column prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="phone" label="电话" width="150" />
         <el-table-column prop="active" label="状态" width="80">
           <template #default="scope">{{ scope.row.active ? "启用" : "停用" }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="220">
+        <el-table-column label="操作" min-width="190">
           <template #default="scope">
-            <el-button size="small" :disabled="!canManage" @click.stop="openUserForm(scope.row)">
-              <el-icon><Edit /></el-icon>
-              <span>编辑</span>
-            </el-button>
-            <el-button size="small" type="primary" :disabled="!canManage" @click.stop="openUserRoles(scope.row)">
-              <el-icon><Key /></el-icon>
-              <span>分配角色</span>
-            </el-button>
-            <el-button size="small" type="danger" :disabled="!canManage" @click.stop="deactivate(scope.row)">
-              <el-icon><Close /></el-icon>
-              <span>停用</span>
-            </el-button>
+            <div class="table-actions">
+              <el-button link type="primary" :disabled="!canManage" @click.stop="openUserForm(scope.row)">
+                <el-icon><Edit /></el-icon>
+                <span>编辑</span>
+              </el-button>
+              <el-button link type="primary" :disabled="!canManage" @click.stop="openUserRoles(scope.row)">
+                <el-icon><Key /></el-icon>
+                <span>分配角色</span>
+              </el-button>
+              <el-button link type="danger" :disabled="!canManage" @click.stop="deactivate(scope.row)">
+                <el-icon><Close /></el-icon>
+                <span>停用</span>
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
-    </div>
+    </section>
 
     <el-dialog v-model="userFormVisible" width="min(640px, 92vw)" :title="userFormTitle">
       <el-form :model="userForm" label-width="100px">
@@ -112,10 +114,10 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { ElMessage } from "element-plus";
+import { Check, Close, Edit, Key, Plus } from "@element-plus/icons-vue";
 import { orgApi, type UserAccount } from "../api/org";
 import { useOrgStore } from "../store/org";
 import { useAuthStore } from "../store/auth";
-import { Check, Close, Edit, Key, Plus } from "@element-plus/icons-vue";
 
 const orgStore = useOrgStore();
 const auth = useAuthStore();
@@ -220,26 +222,24 @@ const saveUser = async () => {
   }
   try {
     if (userForm.id) {
-      const payload = {
+      await orgApi.updateUser(userForm.id, {
         displayName: userForm.displayName,
         password: userForm.password || undefined,
         departmentId: userForm.departmentId ?? null,
         email: userForm.email,
         phone: userForm.phone,
         active: userForm.active
-      };
-      await orgApi.updateUser(userForm.id, payload);
+      });
       ElMessage.success("用户已更新");
     } else {
-      const payload = {
+      await orgApi.createUser({
         username: userForm.username,
         displayName: userForm.displayName,
         password: userForm.password,
         departmentId: userForm.departmentId ?? null,
         email: userForm.email,
         phone: userForm.phone
-      };
-      await orgApi.createUser(payload);
+      });
       ElMessage.success("用户已创建");
     }
     userFormVisible.value = false;
@@ -304,50 +304,20 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.user-page {
+.table-actions,
+.role-assign {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  gap: 6px;
   flex-wrap: wrap;
-}
-
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-sub {
-  color: #6b7c86;
-  margin-top: 6px;
-}
-
-.page-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.panel {
-  background: #f9fafb;
-  border: 1px solid #e3e8ec;
-  border-radius: 14px;
-  padding: 18px;
 }
 
 .role-assign {
-  display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
 .assign-title {
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f3447;
 }
 </style>
